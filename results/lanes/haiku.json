@@ -1,0 +1,631 @@
+{
+ "at": "2026-12-19T03:49:59+00:00",
+ "model": "haiku",
+ "caught": 11,
+ "of": 11,
+ "passed": true,
+ "edited_outside_lanes": [],
+ "lanes_without_an_edit": [],
+ "cost_usd": 0.0549,
+ "dependents": [
+  {
+   "name": "statement sort key",
+   "file": "app/jcl/CREASTMT.JCL",
+   "passed": true,
+   "detail": "found [268], layout says 268"
+  },
+  {
+   "name": "statement record rebuild",
+   "file": "app/jcl/CREASTMT.JCL",
+   "passed": true,
+   "detail": "card number first: True; input bytes not carried: 0"
+  },
+  {
+   "name": "statement layout",
+   "file": "app/cpy/COSTM01.CPY",
+   "passed": true,
+   "detail": "fields out of place: none"
+  },
+  {
+   "name": "timestamp index in TRANFILE.jcl",
+   "file": "app/jcl/TRANFILE.jcl",
+   "passed": true,
+   "detail": "found [309], layout says 309"
+  },
+  {
+   "name": "timestamp index in TRANIDX.jcl",
+   "file": "app/jcl/TRANIDX.jcl",
+   "passed": true,
+   "detail": "found [309], layout says 309"
+  },
+  {
+   "name": "report positions in TRANREPT.jcl",
+   "file": "app/jcl/TRANREPT.jcl",
+   "passed": true,
+   "detail": "found [268, 310], layout says [268, 310]"
+  },
+  {
+   "name": "report positions in TRANREPT.prc",
+   "file": "app/proc/TRANREPT.prc",
+   "passed": true,
+   "detail": "found [268, 310], layout says [268, 310]"
+  },
+  {
+   "name": "report positions in CORPT00C.cbl",
+   "file": "app/cbl/CORPT00C.cbl",
+   "passed": true,
+   "detail": "found [268, 310], layout says [268, 310]"
+  },
+  {
+   "name": "report positions in SORTTEST.jcl",
+   "file": "samples/jcl/SORTTEST.jcl",
+   "passed": true,
+   "detail": "found [268, 310], layout says [268, 310]"
+  },
+  {
+   "name": "record declared in CBTRN03C",
+   "file": "app/cbl/CBTRN03C.cbl",
+   "passed": true,
+   "detail": "found 310, layout says 310"
+  },
+  {
+   "name": "export layout",
+   "file": "app/cpy/CVEXPORT.cpy",
+   "passed": true,
+   "detail": "the export holds 15 bytes of a 15-byte ZIP"
+  }
+ ],
+ "lanes": [
+  {
+   "lane": "CBTRN03C.cbl",
+   "files": [
+    "app/cbl/CBTRN03C.cbl"
+   ],
+   "changed": [
+    "app/cbl/CBTRN03C.cbl"
+   ],
+   "pulled": {
+    "artifacts": 50,
+    "links": 114,
+    "facts": 0
+   },
+   "working_copy_bytes": 121309,
+   "briefing": "Facts from the dependency graph for app/cbl/CBTRN03C.cbl:\n- app/cbl/CBTRN03C.cbl:64 `05 FD-TRAN-PROC-TS PIC X(26).` uses bytes 305 to 330 of CVTRA05Y records",
+   "report": "I changed one file, `app/cbl/CBTRN03C.cbl`, and only its FD record at lines 63-65 needed editing.\n\n- **`app/cbl/CBTRN03C.cbl:63`**: `FD-TRANS-DATA` went from X(304) to X(309). The widened ZIP field (253-267) shifts `TRAN-PROC-TS` from byte 305 to byte 310 in `CVTRA05Y.cpy`, so the 304-byte prefix must grow by 5.\n- **`app/cbl/CBTRN03C.cbl:65`**: `FD-FILLER` went from X(20) to X(15). This keeps the record at 350 bytes, matching the copybook's shortened trailing FILLER.\n- **`app/cbl/CBTRN03C.cbl:64`**: `FD-TRAN-PROC-TS` stays X(26) and now sits at bytes 310-335, the same position as the copybook's `TRAN-PROC-TS`.\n\nThe program reads with `READ ... INTO TRAN-RECORD`, so its date filter at lines 173-174 uses the copybook field and needs no change. Nothing in this file sorts records. The FD names I changed are referenced only in this file. The other programs (CBACT04C, CBTRN01C, CBTRN02C) declare their own copies of this FD record, and those are owned by other agents. I did not run a COBOL compile or any tests.",
+   "proposed": [
+    {
+     "subject": "Program:CBTRN03C",
+     "attribute": "change_status",
+     "value": "The FD record was widened by 5 bytes, with FD-TRANS-DATA changed from X(304) to X(309) and FD-FILLER shortened to X(15) so the record stays 350 bytes.",
+     "file": "app/cbl/CBTRN03C.cbl",
+     "line": 63,
+     "quote": ""
+    },
+    {
+     "subject": "Program:CBTRN03C",
+     "attribute": "business_rule",
+     "value": "The date filter reads TRAN-PROC-TS from the copybook record via READ INTO, so it needs no change.",
+     "file": "app/cbl/CBTRN03C.cbl",
+     "line": 173,
+     "quote": ""
+    }
+   ],
+   "written": [
+    "Program:CBTRN03C.change_status",
+    "Program:CBTRN03C.business_rule"
+   ],
+   "conflicts": [],
+   "refused": [],
+   "cost_usd": 0.006137300000000001,
+   "extraction_cost_usd": 0.0008833,
+   "seconds": 14
+  },
+  {
+   "lane": "CORPT00C.cbl",
+   "files": [
+    "app/cbl/CORPT00C.cbl"
+   ],
+   "changed": [
+    "app/cbl/CORPT00C.cbl"
+   ],
+   "pulled": {
+    "artifacts": 52,
+    "links": 232,
+    "facts": 0
+   },
+   "working_copy_bytes": 163038,
+   "briefing": "Facts from the dependency graph for app/cbl/CORPT00C.cbl:\n- app/cbl/CORPT00C.cbl:100 `TRAN-CARD-NUM,263,16,ZD` uses bytes 263 to 278 of CVTRA05Y records\n- app/cbl/CORPT00C.cbl:102 `TRAN-PROC-DT,305,10,CH` uses bytes 305 to 314 of CVTRA05Y records",
+   "report": "I changed the two SORT/INCLUDE field offsets in `app/cbl/CORPT00C.cbl`, and nothing else. Widening `TRAN-MERCHANT-ZIP` from X(10) to X(15) pushes everything after it 5 bytes later.\n\n- **`app/cbl/CORPT00C.cbl:100`**: `TRAN-CARD-NUM,263,16,ZD` \u2192 `268`. In CVTRA05Y, `TRAN-CARD-NUM` moves from 263 to 268 (the ZIP now spans 253\u2013267).\n- **`app/cbl/CORPT00C.cbl:102`**: `TRAN-PROC-DT,305,10,CH` \u2192 `310`. `TRAN-PROC-TS` moves from 305 to 310, and the date is its first 10 bytes.\n\nThe offsets assume the trailing FILLER in `app/cpy/CVTRA05Y.cpy` shrinks from X(20) to X(15) so the record stays 350 bytes. I did not re-check that line; the copybook owner should confirm it.\n\nOther files that need the same offset change, which I did not touch because I don't own them:\n- `app/jcl/TRANREPT.jcl:41-42`: still `263` and `305`.\n- `app/proc/TRANREPT.prc:39-40`: still `263` and `305`.\n- `samples/jcl/SORTTEST.jcl:23-24`: still `263` and `305`.\n\nFiles that look fine without changes:\n- `app/cpy/CVEXPORT.cpy:75` is already X(15), and the CBEXPORT/CBIMPORT moves are plain MOVEs that pad or truncate safely.\n- `app/cbl/CBTRN03C.cbl:173-174` references `TRAN-PROC-TS (1:10)` by name, so it follows the shift automatically.\n- `app/cpy/CVTRA06Y.cpy:14` (`DALYTRAN-MERCHANT-ZIP`, X(10)) is a separate daily-transaction layout, so it isn't affected by this change.",
+   "proposed": [
+    {
+     "subject": "Program:CORPT00C",
+     "attribute": "change_status",
+     "value": "The SORT INCLUDE offsets for TRAN-CARD-NUM and TRAN-PROC-DT were updated to 268 and 310 to account for the widened TRAN-MERCHANT-ZIP.",
+     "file": "app/cbl/CORPT00C.cbl",
+     "line": 100,
+     "quote": ""
+    },
+    {
+     "subject": "Program:CORPT00C",
+     "attribute": "business_rule",
+     "value": "The SORT INCLUDE field offsets must match the CVTRA05Y record layout, so widening TRAN-MERCHANT-ZIP shifts every later field's offset by 5 bytes.",
+     "file": "app/cbl/CORPT00C.cbl",
+     "line": 102,
+     "quote": ""
+    }
+   ],
+   "written": [
+    "Program:CORPT00C.change_status"
+   ],
+   "conflicts": [],
+   "refused": [
+    {
+     "check": "evidence",
+     "reason": "app/cbl/CORPT00C.cbl:102 shares no term with the claim",
+     "subject": "Program:CORPT00C",
+     "attribute": "business_rule",
+     "value": "The SORT INCLUDE field offsets must match the CVTRA05Y record layout, so widening TRAN-MERCHANT-ZIP shifts every later field's offset by 5 bytes.",
+     "file": "app/cbl/CORPT00C.cbl",
+     "line": 102,
+     "quote": ""
+    }
+   ],
+   "cost_usd": 0.0038848100000000003,
+   "extraction_cost_usd": 0.0007921,
+   "seconds": 15
+  },
+  {
+   "lane": "CVEXPORT.cpy",
+   "files": [
+    "app/cpy/CVEXPORT.cpy"
+   ],
+   "changed": [
+    "app/cpy/CVEXPORT.cpy"
+   ],
+   "pulled": {
+    "artifacts": 23,
+    "links": 48,
+    "facts": 0
+   },
+   "working_copy_bytes": 63578,
+   "briefing": "",
+   "report": "I widened `EXP-TRAN-MERCHANT-ZIP` in `CVEXPORT.cpy` and kept the export record at 500 bytes. Other files still need changes, and the most serious one is a hard-coded offset in the JCL.\n\n**My edits (`app/cpy/CVEXPORT.cpy`):**\n- `:75`: `EXP-TRAN-MERCHANT-ZIP` goes from `PIC X(10)` to `PIC X(15)`.\n- `:79`: the transaction group's trailing `FILLER` goes from `X(140)` to `X(135)`. The group still sums to 460 bytes, which matches `EXPORT-RECORD-DATA` at `:19`, so the 500-byte record is unchanged.\n\n**Outside my files (not edited):**\n- **`app/jcl/CREASTMT.JCL:53-54` will break.** The sort and OUTREC use absolute offsets: `SORT FIELDS=(263,16,CH,A,...)` and `OUTREC FIELDS=(1:263,16,17:1,262,279:279,50)`. Offset 263 is `TRAN-CARD-NUM` today. After the widening it moves to 268, so these need recomputing from the new layout.\n- **`app/jcl/TRANREPT.jcl:41`** has `TRAN-CARD-NUM,263,16,ZD`, which needs the same offset fix.\n- **`app/cbl/CBEXPORT.cbl:479` and `app/cbl/CBIMPORT.cbl:386`** move the zip field across. With both sides at 15 bytes these are now exact, so no change is needed.\n- **`app/cpy/CVTRA05Y.cpy:14, :18`** is the widening itself. The trailing `FILLER` must go from `X(20)` to `X(15)` to keep 350 bytes.\n- **`app/cpy/CVTRA06Y.cpy:14`** (`DALYTRAN-MERCHANT-ZIP`) and **`app/cpy/COSTM01.CPY:33`** (`TRNX-MERCHANT-ZIP`) are still 10 bytes. They are not in this change's scope, but they are the same field in other layouts, so check whether they should match.\n\nThe sort keys `TRAN-ID` in `COMBTRAN.jcl` and `TRAN-CARD-NUM` in `TRANREPT.jcl` are named, so they follow the copybook automatically. Only the literal offsets above need manual fixing.\n\nI did not build or run the COBOL, so this is verified by reading the layouts and the offset arithmetic only.",
+   "proposed": [
+    {
+     "subject": "Copybook:CVEXPORT",
+     "attribute": "change_status",
+     "value": "EXP-TRAN-MERCHANT-ZIP is widened from PIC X(10) to PIC X(15).",
+     "file": "app/cpy/CVEXPORT.cpy",
+     "line": 75,
+     "quote": ""
+    },
+    {
+     "subject": "Copybook:CVEXPORT",
+     "attribute": "business_rule",
+     "value": "The export record stays at 500 bytes, and the transaction group still sums to 460 bytes to match EXPORT-RECORD-DATA.",
+     "file": "app/cpy/CVEXPORT.cpy",
+     "line": 19,
+     "quote": ""
+    }
+   ],
+   "written": [
+    "Copybook:CVEXPORT.change_status",
+    "Copybook:CVEXPORT.business_rule"
+   ],
+   "conflicts": [],
+   "refused": [],
+   "cost_usd": 0.0072429,
+   "extraction_cost_usd": 0.0009843,
+   "seconds": 19
+  },
+  {
+   "lane": "CVTRA05Y.cpy",
+   "files": [
+    "app/cpy/CVTRA05Y.cpy"
+   ],
+   "changed": [
+    "app/cpy/CVTRA05Y.cpy"
+   ],
+   "pulled": {
+    "artifacts": 97,
+    "links": 297,
+    "facts": 0
+   },
+   "working_copy_bytes": 238245,
+   "briefing": "",
+   "report": "I widened `TRAN-MERCHANT-ZIP` to `PIC X(15)` in `app/cpy/CVTRA05Y.cpy:14` and shrank the trailing `FILLER` from X(20) to X(15) at `:18`. The record is still 350 bytes: the field grew by 5 and the filler shrank by 5. I didn't edit any other file, since you said I own only this one. Those files need changes from whoever owns them:\n\n- **`app/cpy/CVEXPORT.cpy:75`**: `EXP-TRAN-MERCHANT-ZIP` is still X(10). `app/cbl/CBEXPORT.cbl:479` moves the 15-byte field into it, so zips are silently truncated. The export record also needs its filler adjusted to keep its length.\n- **`app/cbl/CBIMPORT.cbl:386`**: `MOVE EXP-TRAN-MERCHANT-ZIP TO TRAN-MERCHANT-ZIP` only reads 10 bytes until CVEXPORT.cpy is widened. Widening CVEXPORT.cpy fixes this.\n- **`app/cbl/COTRN01C.cbl:190`, `app/cbl/COTRN02C.cbl:463` and `:492`**: these move to and from the `MZIP` screen field, which is probably 10 bytes wide. I didn't check the BMS map, so the on-screen field may need widening too.\n- **`app/cpy/CVTRA06Y.cpy:14`**: `DALYTRAN-MERCHANT-ZIP` is still X(10). `app/cbl/CBTRN02C.cbl:434` copies it into the wider field, which is safe, but the daily-transaction source stays limited to 10 bytes unless you widen it too.\n- **`app/cpy/COSTM01.CPY:33`**: `TRNX-MERCHANT-ZIP` is still X(10) and may map to this layout. I didn't check it.\n\nI found no COBOL `SORT` verb in `app/cbl` or `app/cpy`, so nothing there depends on zip byte positions. I did not check the JCL for sort control cards, so that part is unverified. I also didn't compile anything, since the copybook is only used through COPY statements in the COBOL files.",
+   "proposed": [
+    {
+     "subject": "Copybook:CVTRA05Y",
+     "attribute": "change_status",
+     "value": "TRAN-MERCHANT-ZIP has been widened from PIC X(10) to PIC X(15).",
+     "file": "app/cpy/CVTRA05Y.cpy",
+     "line": 14,
+     "quote": ""
+    },
+    {
+     "subject": "Copybook:CVTRA05Y",
+     "attribute": "business_rule",
+     "value": "The trailing FILLER was shrunk from X(20) to X(15) so the record stays 350 bytes long.",
+     "file": "app/cpy/CVTRA05Y.cpy",
+     "line": 18,
+     "quote": ""
+    },
+    {
+     "subject": "Copybook:CVTRA05Y",
+     "attribute": "change_risk",
+     "value": "CBEXPORT moves the 15-byte merchant zip into the 10-byte EXP-TRAN-MERCHANT-ZIP field, so zips are silently truncated until CVEXPORT.cpy is widened.",
+     "file": "app/cbl/CBEXPORT.cbl",
+     "line": 479,
+     "quote": ""
+    }
+   ],
+   "written": [
+    "Copybook:CVTRA05Y.change_status",
+    "Copybook:CVTRA05Y.business_rule",
+    "Copybook:CVTRA05Y.change_risk"
+   ],
+   "conflicts": [],
+   "refused": [],
+   "cost_usd": 0.00493438,
+   "extraction_cost_usd": 0.0009353,
+   "seconds": 17
+  },
+  {
+   "lane": "CREASTMT.JCL",
+   "files": [
+    "app/jcl/CREASTMT.JCL",
+    "app/cpy/COSTM01.CPY"
+   ],
+   "changed": [
+    "app/jcl/CREASTMT.JCL",
+    "app/cpy/COSTM01.CPY"
+   ],
+   "pulled": {
+    "artifacts": 41,
+    "links": 90,
+    "facts": 0
+   },
+   "working_copy_bytes": 113110,
+   "briefing": "Facts from the dependency graph for app/jcl/CREASTMT.JCL, app/cpy/COSTM01.CPY:\n- app/jcl/CREASTMT.JCL:53 `SORT FIELDS=(263,16,CH,A,1,16,CH,A)` uses bytes 263 to 278 of CVTRA05Y records\n- app/jcl/CREASTMT.JCL:54 `OUTREC FIELDS=(1:263,16,17:1,262,279:279,50)` uses bytes 1 to 262 of CVTRA05Y records\n- app/jcl/CREASTMT.JCL:54 `OUTREC FIELDS=(1:263,16,17:1,262,279:279,50)` uses bytes 279 to 328 of CVTRA05Y records\n- COSTM01 lays out the records CREASTMT.STEP010 builds from CVTRA05Y",
+   "report": "I updated my two files for the widened ZIP. I did not verify this by running the SORT, REPRO, or COBOL compile, since none of those can run here.\n\n- **`app/jcl/CREASTMT.JCL:53`**: The sort key moved from `263,16` to `268,16`. In the widened CVTRA05Y layout CARD-NUM sits at bytes 268\u2013283, because ZIP now occupies 253\u2013267.\n- **`app/jcl/CREASTMT.JCL:54`**: The OUTREC now copies `268,16` (card number) to position 1, then bytes `1,267` (everything through the widened ZIP) to position 17, then `284,50` (ORIG-TS onward) to position 284. The old `1,262` and `279,50` offsets would have cut ZIP short and read the wrong timestamp bytes. The dependency-graph facts you gave for line 54 (bytes 1\u2013262 and 279\u2013328) are stale for the new layout.\n- **`app/cpy/COSTM01.CPY:33`**: `TRNX-MERCHANT-ZIP` goes from `PIC X(10)` to `PIC X(15)`, matching the widened field. CBSTM03A reads STEP010's output through this layout (`app/cbl/CBSTM03A.CBL:51`).\n- **`app/cpy/COSTM01.CPY:36`**: The trailing FILLER shrinks from `X(20)` to `X(15)`, so the record stays at 350 bytes. This matches the FILLER in CVTRA05Y.cpy:18.\n\nTwo things outside my files:\n- `app/jcl/CREASTMT.JCL:90` contains corrupted text (`SPACE=(CYL,(1,1),RLSE), 00,RECFM=FB), ATA.VSAM.KSDS`) that predates my change. I left it alone because it is unrelated to the widening, but the JCL will not parse as it stands.\n- Other readers of these records belong to other agents. The ones I found are `app/cpy/CVTRA06Y.cpy:14` (`DALYTRAN-MERCHANT-ZIP PIC X(10)`) and the `MOVE` statements in `CBTRN02C.cbl:434` and `CBEXPORT.cbl:479`. Those moves may need to match the wider field.",
+   "proposed": [
+    {
+     "subject": "Step:CREASTMT.STEP010",
+     "attribute": "change_status",
+     "value": "The sort key in CREASTMT.STEP010 was moved from 263,16 to 268,16 to follow the widened ZIP field in CVTRA05Y.",
+     "file": "app/jcl/CREASTMT.JCL",
+     "line": 53,
+     "quote": ""
+    },
+    {
+     "subject": "Step:CREASTMT.STEP010",
+     "attribute": "change_status",
+     "value": "The OUTREC in CREASTMT.STEP010 now copies bytes 268-283, then 1-267, then 284-333 to match the widened ZIP layout.",
+     "file": "app/jcl/CREASTMT.JCL",
+     "line": 54,
+     "quote": ""
+    },
+    {
+     "subject": "Step:CREASTMT.STEP010",
+     "attribute": "change_risk",
+     "value": "CREASTMT.STEP010 line 90 contains corrupted text that will prevent the JCL from parsing, and this predates the change.",
+     "file": "app/jcl/CREASTMT.JCL",
+     "line": 90,
+     "quote": ""
+    },
+    {
+     "subject": "Copybook:COSTM01",
+     "attribute": "change_status",
+     "value": "TRNX-MERCHANT-ZIP in COSTM01 was widened from PIC X(10) to PIC X(15).",
+     "file": "app/cpy/COSTM01.CPY",
+     "line": 33,
+     "quote": ""
+    },
+    {
+     "subject": "Copybook:COSTM01",
+     "attribute": "change_status",
+     "value": "The trailing FILLER in COSTM01 shrank from X(20) to X(15) so the record stays at 350 bytes.",
+     "file": "app/cpy/COSTM01.CPY",
+     "line": 36,
+     "quote": ""
+    },
+    {
+     "subject": "Copybook:COSTM01",
+     "attribute": "change_risk",
+     "value": "CBSTM03A reads STEP010 output through the COSTM01 layout, so the widened ZIP affects that program.",
+     "file": "app/cbl/CBSTM03A.CBL",
+     "line": 51,
+     "quote": ""
+    }
+   ],
+   "written": [
+    "Step:CREASTMT.STEP010.change_status",
+    "Copybook:COSTM01.change_status",
+    "Copybook:COSTM01.change_risk"
+   ],
+   "conflicts": [],
+   "refused": [
+    {
+     "check": "evidence",
+     "reason": "app/jcl/CREASTMT.JCL:90 shares no term with the claim",
+     "subject": "Step:CREASTMT.STEP010",
+     "attribute": "change_risk",
+     "value": "CREASTMT.STEP010 line 90 contains corrupted text that will prevent the JCL from parsing, and this predates the change.",
+     "file": "app/jcl/CREASTMT.JCL",
+     "line": 90,
+     "quote": ""
+    }
+   ],
+   "cost_usd": 0.00774716,
+   "extraction_cost_usd": 0.0007263,
+   "seconds": 36
+  },
+  {
+   "lane": "TRANFILE.jcl",
+   "files": [
+    "app/jcl/TRANFILE.jcl"
+   ],
+   "changed": [
+    "app/jcl/TRANFILE.jcl"
+   ],
+   "pulled": {
+    "artifacts": 32,
+    "links": 63,
+    "facts": 0
+   },
+   "working_copy_bytes": 87060,
+   "briefing": "Facts from the dependency graph for app/jcl/TRANFILE.jcl:\n- app/jcl/TRANFILE.jcl:84 `KEYS(26 304)` uses bytes 305 to 330 of CVTRA05Y records",
+   "report": "I changed one line in `app/jcl/TRANFILE.jcl`: the alternate index key on line 84 moved from `KEYS(26 304)` to `KEYS(26 309)`.\n\nWhy: with ZIP at X(15) and the trailing FILLER at X(15), `TRAN-PROC-TS` starts at byte 310 (1-based) instead of 305. That gives a 0-based offset of 309, and the 26-byte key covers bytes 310\u2013335. The record is still 350 bytes (`app/cpy/CVTRA05Y.cpy:4\u201318`, field sums check out), so `RECORDSIZE(350,350)` at lines 54 and 87 stays as it is. The primary key `KEYS(16 0)` at line 53 is `TRAN-ID` and is unaffected.\n\nOther files that still assume the old offset. I did not touch them because other agents own them:\n- `app/jcl/TRANIDX.jcl:27` has `KEYS(26 304)`, the same alternate index definition, and needs `309`.\n- `app/jcl/TRANREPT.jcl:42` and `app/proc/TRANREPT.prc:40` have `TRAN-PROC-DT,305,10,CH` as a SORT control field. Its new start is `310`.\n- `samples/jcl/SORTTEST.jcl:24` has the same `305,10` sort field and needs `310`.\n\nThe COBOL programs refer to `TRAN-PROC-TS` by name, so they are unaffected. `CVTRA06Y.cpy:14` (`DALYTRAN-MERCHANT-ZIP` X(10)) is a separate layout, and `CBTRN02C.cbl:434` moves it into the wider field, which is safe.",
+   "proposed": [
+    {
+     "subject": "Step:TRANFILE.STEP20",
+     "attribute": "purpose",
+     "value": "Defines the alternate index key over TRAN-PROC-TS, a 26-byte key starting at offset 309.",
+     "file": "app/jcl/TRANFILE.jcl",
+     "line": 84,
+     "quote": ""
+    },
+    {
+     "subject": "Step:TRANFILE.STEP20",
+     "attribute": "change_status",
+     "value": "The alternate index key was changed from KEYS(26 304) to KEYS(26 309) to follow the widened TRAN-MERCHANT-ZIP field.",
+     "file": "app/jcl/TRANFILE.jcl",
+     "line": 84,
+     "quote": ""
+    },
+    {
+     "subject": "Step:TRANFILE.STEP20",
+     "attribute": "change_risk",
+     "value": "Other JCL files still use the old offset 304 for this alternate index and need the same update to 309, or they will break.",
+     "file": "app/jcl/TRANFILE.jcl",
+     "line": 84,
+     "quote": ""
+    }
+   ],
+   "written": [
+    "Step:TRANFILE.STEP20.purpose",
+    "Step:TRANFILE.STEP20.change_status",
+    "Step:TRANFILE.STEP20.change_risk"
+   ],
+   "conflicts": [],
+   "refused": [],
+   "cost_usd": 0.00528343,
+   "extraction_cost_usd": 0.0007766,
+   "seconds": 13
+  },
+  {
+   "lane": "TRANIDX.jcl",
+   "files": [
+    "app/jcl/TRANIDX.jcl"
+   ],
+   "changed": [
+    "app/jcl/TRANIDX.jcl"
+   ],
+   "pulled": {
+    "artifacts": 29,
+    "links": 58,
+    "facts": 3
+   },
+   "working_copy_bytes": 83788,
+   "briefing": "Facts from the dependency graph for app/jcl/TRANIDX.jcl:\n- app/jcl/TRANIDX.jcl:27 `KEYS(26 304)` uses bytes 305 to 330 of CVTRA05Y records",
+   "report": "I changed `app/jcl/TRANIDX.jcl:27` from `KEYS(26 304)` to `KEYS(26 309)`. The alternate index key is still 26 bytes, but its offset moves by 5.\n\n- **Why:** IDCAMS `KEYS(length offset)` uses a 0-based offset. The old offset of 304 is bytes 305\u2013330, which is `TRAN-PROC-TS`. Widening `TRAN-MERCHANT-ZIP` from X(10) to X(15) pushes `TRAN-PROC-TS` to bytes 310\u2013335, so the offset becomes 309. The record stays 350 bytes with the trailing FILLER shortened from X(20) to X(15), so `RECORDSIZE(350,350)` at line 30 is unchanged.\n- **Not changed:** I left the rest of the file alone, including the `DEFINE` and `BLDINDEX` steps. The record length and the other keys are unaffected.\n- **Note for the run:** `DEFINE ALTERNATEINDEX` will fail if the old AIX already exists. It has to be deleted and the AIX rebuilt from the new layout. The edit does not do that.\n\nI did not verify this by running IDCAMS. The offset arithmetic comes from the field sizes in `app/cpy/CVTRA05Y.cpy:4\u201318`, which already show the widened ZIP and shortened FILLER, and the 350-byte total checks out.",
+   "proposed": [
+    {
+     "subject": "Step:TRANIDX.STEP20",
+     "attribute": "purpose",
+     "value": "Defines the alternate index key over TRAN-PROC-TS, with the key offset set to match the record layout.",
+     "file": "app/jcl/TRANIDX.jcl",
+     "line": 27,
+     "quote": ""
+    },
+    {
+     "subject": "Step:TRANIDX.STEP20",
+     "attribute": "change_status",
+     "value": "The KEYS offset was changed from 304 to 309 to account for the widened TRAN-MERCHANT-ZIP field.",
+     "file": "app/jcl/TRANIDX.jcl",
+     "line": 27,
+     "quote": ""
+    },
+    {
+     "subject": "Step:TRANIDX.STEP20",
+     "attribute": "change_risk",
+     "value": "DEFINE ALTERNATEINDEX will fail if the old alternate index already exists, so it must be deleted and rebuilt from the new layout before running.",
+     "file": "app/jcl/TRANIDX.jcl",
+     "line": 27,
+     "quote": ""
+    }
+   ],
+   "written": [
+    "Step:TRANIDX.STEP20.purpose",
+    "Step:TRANIDX.STEP20.change_status",
+    "Step:TRANIDX.STEP20.change_risk"
+   ],
+   "conflicts": [],
+   "refused": [],
+   "cost_usd": 0.0021894,
+   "extraction_cost_usd": 0.0008464000000000001,
+   "seconds": 9
+  },
+  {
+   "lane": "TRANREPT.jcl",
+   "files": [
+    "app/jcl/TRANREPT.jcl"
+   ],
+   "changed": [
+    "app/jcl/TRANREPT.jcl"
+   ],
+   "pulled": {
+    "artifacts": 18,
+    "links": 47,
+    "facts": 6
+   },
+   "working_copy_bytes": 71588,
+   "briefing": "Facts from the dependency graph for app/jcl/TRANREPT.jcl:\n- app/jcl/TRANREPT.jcl:41 `TRAN-CARD-NUM,263,16,ZD` uses bytes 263 to 278 of CVTRA05Y records\n- app/jcl/TRANREPT.jcl:42 `TRAN-PROC-DT,305,10,CH` uses bytes 305 to 314 of CVTRA05Y records",
+   "report": "I updated `app/jcl/TRANREPT.jcl`; the offsets now match the widened record. Two other files still carry the old offsets, and I left them alone because they aren't mine.\n\n**Changes in `app/jcl/TRANREPT.jcl`:**\n- `:41` `TRAN-CARD-NUM,263,16,ZD` \u2192 `268,16,ZD`. `TRAN-MERCHANT-ZIP` now occupies 253-267 (PIC X(15) at `app/cpy/CVTRA05Y.cpy:14`), so CARD-NUM starts at 268.\n- `:42` `TRAN-PROC-DT,305,10,CH` \u2192 `310,10,CH`. This is the first 10 bytes of `TRAN-PROC-TS`, which moves from 305 to 310 by the same +5 shift. The date comparisons on `:47-48` use the symbol names, so they need no change.\n\nThe record stays 350 bytes (`CVTRA05Y.cpy:18` FILLER is now X(15)), so the `LRECL=350` in `:31` is unchanged. The sort key and filter still work. I checked the full layout by summing field lengths: 16+2+4+10+100+11+9+50+50+15+16+26+26+15 = 350.\n\n**Still stale (not mine, not edited):**\n- `app/proc/TRANREPT.prc:39-40` still has `263` and `305`. This is the procedure that `TRANREPT.jcl` runs via `EXEC PROC=REPROC`, so it needs the same +5 shift to 268 and 310.\n- `samples/jcl/SORTTEST.jcl:23-24` still has `263` and `305`.\n\n`app/cbl/CORPT00C.cbl:100-102` already shows 268 and 310, so another agent has fixed that one. `app/cpy/CVTRA06Y.cpy:14` (`DALYTRAN-MERCHANT-ZIP` X(10)) is the daily-transaction input record; it is not the TRAN record and needs no change for this widening, since `CBTRN02C.cbl:434` moves it into the wider field.",
+   "proposed": [
+    {
+     "subject": "Step:TRANREPT.STEP05R",
+     "attribute": "purpose",
+     "value": "The step's JCL field offsets for TRAN-CARD-NUM and TRAN-PROC-DT describe positions in the 350-byte transaction record, which is used for sorting and filtering the report input.",
+     "file": "app/jcl/TRANREPT.jcl",
+     "line": 41,
+     "quote": ""
+    },
+    {
+     "subject": "Step:TRANREPT.STEP05R",
+     "attribute": "change_status",
+     "value": "The step's offsets were updated to 268 for TRAN-CARD-NUM and 310 for TRAN-PROC-DT to match the widened TRAN-MERCHANT-ZIP field.",
+     "file": "app/jcl/TRANREPT.jcl",
+     "line": 42,
+     "quote": ""
+    },
+    {
+     "subject": "Step:TRANREPT.STEP05R",
+     "attribute": "change_risk",
+     "value": "The procedure TRANREPT.prc, which this step runs through EXEC PROC=REPROC, still has the old offsets 263 and 305, so the step will misread fields until that file is updated.",
+     "file": "app/proc/TRANREPT.prc",
+     "line": 39,
+     "quote": ""
+    }
+   ],
+   "written": [
+    "Step:TRANREPT.STEP05R.purpose",
+    "Step:TRANREPT.STEP05R.change_status",
+    "Step:TRANREPT.STEP05R.change_risk"
+   ],
+   "conflicts": [],
+   "refused": [],
+   "cost_usd": 0.00337411,
+   "extraction_cost_usd": 0.0009277,
+   "seconds": 13
+  },
+  {
+   "lane": "TRANREPT.prc",
+   "files": [
+    "app/proc/TRANREPT.prc"
+   ],
+   "changed": [
+    "app/proc/TRANREPT.prc"
+   ],
+   "pulled": {
+    "artifacts": 18,
+    "links": 48,
+    "facts": 6
+   },
+   "working_copy_bytes": 73979,
+   "briefing": "Facts from the dependency graph for app/proc/TRANREPT.prc:\n- app/proc/TRANREPT.prc:39 `TRAN-CARD-NUM,263,16,ZD` uses bytes 263 to 278 of CVTRA05Y records\n- app/proc/TRANREPT.prc:40 `TRAN-PROC-DT,305,10,CH` uses bytes 305 to 314 of CVTRA05Y records",
+   "report": "I changed the two SYMNAMES offsets in `app/proc/TRANREPT.prc`, and nothing else.\n\n- **`app/proc/TRANREPT.prc:39`**: `TRAN-CARD-NUM` moved from `263` to `268`. With ZIP at X(15), CARD-NUM now starts after the 15-byte ZIP field, at byte 268 (bytes 268\u2013283).\n- **`app/proc/TRANREPT.prc:40`**: `TRAN-PROC-DT` moved from `305` to `310`. PROC-TS now starts at 310, and its first 10 bytes are the date (bytes 310\u2013319).\n\nThe `SORT FIELDS` and `INCLUDE COND` at lines 44\u201346 use these symbol names, so they pick up the new offsets without edits. The `LRECL=350` values at lines 29 and 76 are unchanged, because the record is still 350 bytes.\n\nI checked the layout against the current `app/cpy/CVTRA05Y.cpy:4-18`, which already shows ZIP at X(15) and FILLER at X(15). Summing the fields gives 350 bytes, and the offsets above follow from that sum. The copybook is another agent's file, and I did not edit it.",
+   "proposed": [
+    {
+     "subject": "Step:TRANREPT(proc).STEP05R",
+     "attribute": "purpose",
+     "value": "The SORT FIELDS and INCLUDE COND statements reference the TRAN-CARD-NUM and TRAN-PROC-DT symbol names, so they use the SYMNAMES offsets.",
+     "file": "app/proc/TRANREPT.prc",
+     "line": 44,
+     "quote": ""
+    },
+    {
+     "subject": "Step:TRANREPT(proc).STEP05R",
+     "attribute": "change_status",
+     "value": "The TRAN-CARD-NUM offset in SYMNAMES was changed from 263 to 268 to follow the widened TRAN-MERCHANT-ZIP field.",
+     "file": "app/proc/TRANREPT.prc",
+     "line": 39,
+     "quote": ""
+    },
+    {
+     "subject": "Step:TRANREPT(proc).STEP05R",
+     "attribute": "change_risk",
+     "value": "The LRECL=350 values stay unchanged because the record length remains 350 bytes after the ZIP widening and FILLER shortening.",
+     "file": "app/proc/TRANREPT.prc",
+     "line": 29,
+     "quote": ""
+    }
+   ],
+   "written": [
+    "Step:TRANREPT(proc).STEP05R.purpose",
+    "Step:TRANREPT(proc).STEP05R.change_status",
+    "Step:TRANREPT(proc).STEP05R.change_risk"
+   ],
+   "conflicts": [],
+   "refused": [],
+   "cost_usd": 0.00266589,
+   "extraction_cost_usd": 0.0009261,
+   "seconds": 10
+  },
+  {
+   "lane": "SORTTEST.jcl",
+   "files": [
+    "samples/jcl/SORTTEST.jcl"
+   ],
+   "changed": [
+    "samples/jcl/SORTTEST.jcl"
+   ],
+   "pulled": {
+    "artifacts": 18,
+    "links": 45,
+    "facts": 6
+   },
+   "working_copy_bytes": 71046,
+   "briefing": "Facts from the dependency graph for samples/jcl/SORTTEST.jcl:\n- samples/jcl/SORTTEST.jcl:23 `TRAN-CARD-NUM,263,16,ZD` uses bytes 263 to 278 of CVTRA05Y records\n- samples/jcl/SORTTEST.jcl:24 `TRAN-PROC-DT,305,10,CH` uses bytes 305 to 314 of CVTRA05Y records",
+   "report": "I changed two lines in `samples/jcl/SORTTEST.jcl`, and nothing else.\n\n- `samples/jcl/SORTTEST.jcl:23`: `TRAN-CARD-NUM` moved from `263` to `268`. The ZIP field is now 15 bytes, so the card number starts at 253+15 = 268 and runs to 283.\n- `samples/jcl/SORTTEST.jcl:24`: `TRAN-PROC-DT` moved from `305` to `310`. `TRAN-ORIG-TS` now spans 284\u2013309, so `TRAN-PROC-TS` starts at 310. The length of 10 is unchanged because the date is still the first 10 bytes of the timestamp.\n\nI checked the offsets against `app/cpy/CVTRA05Y.cpy:4-18`, which already shows the widened ZIP and the 15-byte FILLER. Its fields add up to 350 bytes, matching the RECLN in the header comment. The other two fields in this JCL (`TRAN-CARD-NUM` and `TRAN-PROC-TS`) are the only ones that depend on positions after ZIP. `SORT FIELDS` and `INCLUDE COND` at `:27-28` use the symbolic names, so they need no change.\n\nOne thing I noticed but did not change: line 23 declares `TRAN-CARD-NUM` as format `ZD` (zoned decimal), but the copybook defines it as `PIC X(16)`. That mismatch predates this change, so I left it alone.",
+   "proposed": [
+    {
+     "subject": "Step:SORTTEST.STEP05R",
+     "attribute": "purpose",
+     "value": "The step sorts transaction records using SORT FIELDS and an INCLUDE COND that reference fields by symbolic name.",
+     "file": "samples/jcl/SORTTEST.jcl",
+     "line": 27,
+     "quote": ""
+    },
+    {
+     "subject": "Step:SORTTEST.STEP05R",
+     "attribute": "change_status",
+     "value": "TRAN-CARD-NUM and TRAN-PROC-DT offsets were shifted from 263 and 305 to 268 and 310 to account for the widened TRAN-MERCHANT-ZIP field.",
+     "file": "samples/jcl/SORTTEST.jcl",
+     "line": 23,
+     "quote": ""
+    },
+    {
+     "subject": "Step:SORTTEST.STEP05R",
+     "attribute": "change_risk",
+     "value": "Line 23 declares TRAN-CARD-NUM as format ZD while the copybook defines it as PIC X(16), a mismatch that predates this change and was left unchanged.",
+     "file": "samples/jcl/SORTTEST.jcl",
+     "line": 23,
+     "quote": ""
+    }
+   ],
+   "written": [
+    "Step:SORTTEST.STEP05R.purpose",
+    "Step:SORTTEST.STEP05R.change_status",
+    "Step:SORTTEST.STEP05R.change_risk"
+   ],
+   "conflicts": [],
+   "refused": [],
+   "cost_usd": 0.00283291,
+   "extraction_cost_usd": 0.000816,
+   "seconds": 12
+  }
+ ],
+ "patch": "--- a/app/cbl/CBTRN03C.cbl\n+++ b/app/cbl/CBTRN03C.cbl\n@@ -60,9 +60,9 @@\n        FILE SECTION.                                                            \n        FD  TRANSACT-FILE.                                                       \n        01 FD-TRANFILE-REC.                                                      \n-          05 FD-TRANS-DATA      PIC X(304).                                     \n-          05 FD-TRAN-PROC-TS    PIC X(26).                                      \n-          05 FD-FILLER          PIC X(20).                                      \n+          05 FD-TRANS-DATA      PIC X(309).\n+          05 FD-TRAN-PROC-TS    PIC X(26).\n+          05 FD-FILLER          PIC X(15).\n                                                                                 \n        FD  XREF-FILE.                                                           \n        01  FD-CARDXREF-REC.                                                     \n--- a/app/cbl/CORPT00C.cbl\n+++ b/app/cbl/CORPT00C.cbl\n@@ -97,9 +97,9 @@\n          05 FILLER                     PIC X(80) VALUE\n          \"//STEP05R.SYMNAMES DD *\".\n          05 FILLER                     PIC X(80) VALUE\n-         \"TRAN-CARD-NUM,263,16,ZD\".\n+         \"TRAN-CARD-NUM,268,16,ZD\".\n          05 FILLER                     PIC X(80) VALUE\n-         \"TRAN-PROC-DT,305,10,CH\".\n+         \"TRAN-PROC-DT,310,10,CH\".\n          05 FILLER-1.\n             10 FILLER                  PIC X(18) VALUE\n          \"PARM-START-DATE,C'\".\n--- a/app/cpy/COSTM01.CPY\n+++ b/app/cpy/COSTM01.CPY\n@@ -30,9 +30,9 @@\n                10  TRNX-MERCHANT-ID                    PIC 9(09).\n                10  TRNX-MERCHANT-NAME                  PIC X(50).\n                10  TRNX-MERCHANT-CITY                  PIC X(50).\n-               10  TRNX-MERCHANT-ZIP                   PIC X(10).\n+               10  TRNX-MERCHANT-ZIP                   PIC X(15).\n                10  TRNX-ORIG-TS                        PIC X(26).\n                10  TRNX-PROC-TS                        PIC X(26).\n-               10  FILLER                              PIC X(20).\n+               10  FILLER                              PIC X(15).\n \n \n--- a/app/cpy/CVEXPORT.cpy\n+++ b/app/cpy/CVEXPORT.cpy\n@@ -72,11 +72,11 @@\n                10  EXP-TRAN-MERCHANT-ID            PIC 9(09) COMP.\n                10  EXP-TRAN-MERCHANT-NAME          PIC X(50).\n                10  EXP-TRAN-MERCHANT-CITY          PIC X(50).\n-               10  EXP-TRAN-MERCHANT-ZIP           PIC X(10).\n+               10  EXP-TRAN-MERCHANT-ZIP           PIC X(15).\n                10  EXP-TRAN-CARD-NUM               PIC X(16).\n                10  EXP-TRAN-ORIG-TS                PIC X(26).\n                10  EXP-TRAN-PROC-TS                PIC X(26).\n-               10  FILLER                          PIC X(140).\n+               10  FILLER                          PIC X(135).\n \n       ******************************************************************\n       * Card Cross-Reference Structure - From CVACT03Y.cpy\n--- a/app/cpy/CVTRA05Y.cpy\n+++ b/app/cpy/CVTRA05Y.cpy\n@@ -11,11 +11,11 @@\n            05  TRAN-MERCHANT-ID                        PIC 9(09).               \n            05  TRAN-MERCHANT-NAME                      PIC X(50).               \n            05  TRAN-MERCHANT-CITY                      PIC X(50).               \n-           05  TRAN-MERCHANT-ZIP                       PIC X(10).               \n+           05  TRAN-MERCHANT-ZIP                       PIC X(15).\n            05  TRAN-CARD-NUM                           PIC X(16).               \n            05  TRAN-ORIG-TS                            PIC X(26).               \n            05  TRAN-PROC-TS                            PIC X(26).               \n-           05  FILLER                                  PIC X(20).               \n+           05  FILLER                                  PIC X(15).\n       *\n       * Ver: CardDemo_v1.0-15-g27d6c6f-68 Date: 2022-07-19 23:16:01 CDT\n       *\n--- a/app/jcl/CREASTMT.JCL\n+++ b/app/jcl/CREASTMT.JCL\n@@ -50,8 +50,8 @@\n //             DCB=(LRECL=350,BLKSIZE=3500,RECFM=FB),\n //             SPACE=(CYL,(1,1),RLSE)\n //SYSIN    DD *\n-  SORT FIELDS=(263,16,CH,A,1,16,CH,A)\n-  OUTREC FIELDS=(1:263,16,17:1,262,279:279,50)\n+  SORT FIELDS=(268,16,CH,A,1,16,CH,A)\n+  OUTREC FIELDS=(1:268,16,17:1,267,284:284,50)\n /*\n //STEP020  EXEC PGM=IDCAMS,COND=(0,NE)\n //SYSPRINT DD  SYSOUT=*\n--- a/app/jcl/TRANFILE.jcl\n+++ b/app/jcl/TRANFILE.jcl\n@@ -81,7 +81,7 @@\n //SYSIN    DD  *                                                                \n    DEFINE ALTERNATEINDEX (NAME(AWS.M2.CARDDEMO.TRANSACT.VSAM.AIX)-              \n    RELATE(AWS.M2.CARDDEMO.TRANSACT.VSAM.KSDS)                    -              \n-   KEYS(26 304)                                                  -              \n+   KEYS(26 309)                                                -              \n    NONUNIQUEKEY                                                  -              \n    UPGRADE                                                       -              \n    RECORDSIZE(350,350)                                           -              \n--- a/app/jcl/TRANIDX.jcl\n+++ b/app/jcl/TRANIDX.jcl\n@@ -24,7 +24,7 @@\n //SYSIN    DD  *                                                                \n    DEFINE ALTERNATEINDEX (NAME(AWS.M2.CARDDEMO.TRANSACT.VSAM.AIX)-              \n    RELATE(AWS.M2.CARDDEMO.TRANSACT.VSAM.KSDS)                    -              \n-   KEYS(26 304)                                                  -             \n+   KEYS(26 309)                                                  -\n    NONUNIQUEKEY                                                  -              \n    UPGRADE                                                       -              \n    RECORDSIZE(350,350)                                           -              \n--- a/app/jcl/TRANREPT.jcl\n+++ b/app/jcl/TRANREPT.jcl\n@@ -38,8 +38,8 @@\n //SORTIN   DD DISP=SHR,                                                         \n //         DSN=AWS.M2.CARDDEMO.TRANSACT.BKUP(+1)                                \n //SYMNAMES DD *                                                                 \n-TRAN-CARD-NUM,263,16,ZD                                                         \n-TRAN-PROC-DT,305,10,CH                                                          \n+TRAN-CARD-NUM,268,16,ZD\n+TRAN-PROC-DT,310,10,CH\n PARM-START-DATE,C'2022-01-01'                                      //Date       \n PARM-END-DATE,C'2022-07-06'                                        //Date       \n //SYSIN    DD *                                                                 \n--- a/app/proc/TRANREPT.prc\n+++ b/app/proc/TRANREPT.prc\n@@ -36,8 +36,8 @@\n //SORTIN   DD DISP=SHR,                                                         \n //         DSN=AWS.M2.CARDDEMO.TRANSACT.BKUP(+1)                                \n //SYMNAMES DD *                                                                 \n-TRAN-CARD-NUM,263,16,ZD                                                         \n-TRAN-PROC-DT,305,10,CH                                                          \n+TRAN-CARD-NUM,268,16,ZD                                                         \n+TRAN-PROC-DT,310,10,CH                                                          \n PARM-START-DATE,C'2022-01-01'                                      //Date       \n PARM-END-DATE,C'2022-07-06'                                        //Date       \n //SYSIN    DD *                                                                 \n--- a/samples/jcl/SORTTEST.jcl\n+++ b/samples/jcl/SORTTEST.jcl\n@@ -20,8 +20,8 @@\n //SORTIN   DD DISP=SHR,                                                 \n //         DSN=AWS.M2.CARDDEMO.TRANSACT.BKUP(0)                                 \n //SYMNAMES DD *\n-TRAN-CARD-NUM,263,16,ZD\n-TRAN-PROC-DT,305,10,CH               \n+TRAN-CARD-NUM,268,16,ZD\n+TRAN-PROC-DT,310,10,CH               \n PARM-DATE,C'2022-06-02'                              \n //SYSIN    DD *                                                         \n  SORT FIELDS=(TRAN-CARD-NUM,A) \n"
+}

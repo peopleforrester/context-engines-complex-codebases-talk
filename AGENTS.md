@@ -12,5 +12,14 @@ The talk's records are in `talks-knowledge` (abstract, outline, research origina
 `conference-management` (event state, id `ai-council-2027`) and `conference-knowledge` (venue
 research). They are read-only from here; requests go to them as `agent-task` issues.
 
+Report progress there by comment: when a milestone lands, comment on
+`peopleforrester/talks-knowledge#278` with what landed and its commit. When AI Council replies, file
+the reply on both `talks-knowledge` and `conference-management`.
+
 This repository is public and reviewers read it. Only public or synthetic code and data.
 `tests/unit/test_public_hygiene.py` blocks machine paths, private notes and secrets.
+Terms that may not appear are listed in an untracked `.private-terms`, one per line, which the same
+test reads.
+
+Tables in `docs/measurement.md` come from `results/`: run `uv run context-engine report` after a
+measurement.

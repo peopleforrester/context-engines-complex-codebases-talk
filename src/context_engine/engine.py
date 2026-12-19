@@ -13,13 +13,13 @@ from context_engine.router import DATASET_PREFIX, Entity, Route, Router, Rule
 from context_engine.stores.graph import GraphStore
 from context_engine.stores.tables import TableStore
 
-CHARACTERS_PER_TOKEN = 3.2
+CHARACTERS_PER_TOKEN = 1.5
 ALL_STORES = frozenset({"graph", "sql", "search", "vector"})
 Row = dict[str, Any]
 
 
 def estimate_tokens(text: str) -> int:
-    """Estimated tokens. Code-heavy text runs near 3.2 characters a token; see measurement.md."""
+    """Estimated tokens. Three live briefings held 1.3 to 1.8 characters a token; English 3.3."""
     return round(len(text) / CHARACTERS_PER_TOKEN)
 
 

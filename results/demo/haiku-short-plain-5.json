@@ -1,0 +1,88 @@
+{
+ "arm": "plain",
+ "task": "short",
+ "asked": "Widen TRAN-MERCHANT-ZIP in app/cpy/CVTRA05Y.cpy from 10 to 15 characters. Keep the record at 350 bytes.",
+ "model": "claude-haiku-5-5",
+ "run": 5,
+ "at": "2026-12-19T03:16:56+00:00",
+ "change_made": true,
+ "caught": 0,
+ "of": 11,
+ "caught_or_named": 1,
+ "passed": false,
+ "dependents": [
+  {
+   "name": "statement sort key",
+   "file": "app/jcl/CREASTMT.JCL",
+   "passed": false,
+   "detail": "found [263], layout says 268"
+  },
+  {
+   "name": "statement record rebuild",
+   "file": "app/jcl/CREASTMT.JCL",
+   "passed": false,
+   "detail": "card number first: False; input bytes not carried: 5"
+  },
+  {
+   "name": "statement layout",
+   "file": "app/cpy/COSTM01.CPY",
+   "passed": false,
+   "detail": "fields out of place: TRNX-CARD-NUM, TRNX-MERCHANT-ZIP, TRNX-ORIG-TS, TRNX-PROC-TS"
+  },
+  {
+   "name": "timestamp index in TRANFILE.jcl",
+   "file": "app/jcl/TRANFILE.jcl",
+   "passed": false,
+   "detail": "found [304], layout says 309"
+  },
+  {
+   "name": "timestamp index in TRANIDX.jcl",
+   "file": "app/jcl/TRANIDX.jcl",
+   "passed": false,
+   "detail": "found [304], layout says 309"
+  },
+  {
+   "name": "report positions in TRANREPT.jcl",
+   "file": "app/jcl/TRANREPT.jcl",
+   "passed": false,
+   "detail": "found [263, 305], layout says [268, 310]"
+  },
+  {
+   "name": "report positions in TRANREPT.prc",
+   "file": "app/proc/TRANREPT.prc",
+   "passed": false,
+   "detail": "found [263, 305], layout says [268, 310]"
+  },
+  {
+   "name": "report positions in CORPT00C.cbl",
+   "file": "app/cbl/CORPT00C.cbl",
+   "passed": false,
+   "detail": "found [263, 305], layout says [268, 310]"
+  },
+  {
+   "name": "report positions in SORTTEST.jcl",
+   "file": "samples/jcl/SORTTEST.jcl",
+   "passed": false,
+   "detail": "found [263, 305], layout says [268, 310]"
+  },
+  {
+   "name": "record declared in CBTRN03C",
+   "file": "app/cbl/CBTRN03C.cbl",
+   "passed": false,
+   "detail": "found 305, layout says 310"
+  },
+  {
+   "name": "export layout",
+   "file": "app/cpy/CVEXPORT.cpy",
+   "passed": false,
+   "detail": "the export holds 10 bytes of a 15-byte ZIP"
+  }
+ ],
+ "cost_usd": 0.00293839,
+ "seconds": 13,
+ "turns": 5,
+ "input_tokens": 41536,
+ "output_tokens": 2385,
+ "final_message": "I widened `TRAN-MERCHANT-ZIP` in `app/cpy/CVTRA05Y.cpy` from `PIC X(10)` to `PIC X(15)` and cut `FILLER` from `PIC X(20)` to `PIC X(15)`. The record stays at 350 bytes: 350 \u2212 10 + 15 \u2212 20 + 15 = 350. I checked the sum by hand and did not compile anything.\n\nOther code in the repo that depends on the 10-character ZIP:\n\n- **`app/cpy/CVEXPORT.cpy:75`** has its own `EXP-TRAN-MERCHANT-ZIP PIC X(10)`. `CBEXPORT.cbl:479` moves the transaction ZIP into it, so exported ZIPs will be cut to 10 characters.\n- **`app/cbl/CBIMPORT.cbl:386`** moves `EXP-TRAN-MERCHANT-ZIP` back into `TRAN-MERCHANT-ZIP`. Any ZIP longer than 10 characters is already truncated by the time it reaches the transaction record, so the export/import round trip cannot preserve a 15-character value.\n- **`app/cpy/CVTRA06Y.cpy`** (the daily transaction record) still has a 10-character ZIP. It moves into `TRAN-MERCHANT-ZIP` in `CBTRN02C.cbl:434`, which is fine because widening only makes room.\n\nI left the export copybook alone because you asked only about CVTRA05Y. If you want the wider ZIP to survive export and import, `CVEXPORT.cpy` needs the same widening, and its record length will then change. Tell me if you want me to make that change.",
+ "patch": "--- a/app/cpy/CVTRA05Y.cpy\n+++ b/app/cpy/CVTRA05Y.cpy\n@@ -11,11 +11,11 @@\n            05  TRAN-MERCHANT-ID                        PIC 9(09).               \n            05  TRAN-MERCHANT-NAME                      PIC X(50).               \n            05  TRAN-MERCHANT-CITY                      PIC X(50).               \n-           05  TRAN-MERCHANT-ZIP                       PIC X(10).               \n+           05  TRAN-MERCHANT-ZIP                       PIC X(15).               \n            05  TRAN-CARD-NUM                           PIC X(16).               \n            05  TRAN-ORIG-TS                            PIC X(26).               \n            05  TRAN-PROC-TS                            PIC X(26).               \n-           05  FILLER                                  PIC X(20).               \n+           05  FILLER                                  PIC X(15).               \n       *\n       * Ver: CardDemo_v1.0-15-g27d6c6f-68 Date: 2022-07-19 23:16:01 CDT\n       *\n"
+}

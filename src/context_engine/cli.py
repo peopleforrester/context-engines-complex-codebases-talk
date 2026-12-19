@@ -14,6 +14,7 @@ from context_engine.extract import extract
 from context_engine.lanes import run_lanes
 from context_engine.measure import main as measure
 from context_engine.ontology import load_ontology
+from context_engine.report import main as report
 from context_engine.stores.graph import GraphStore
 from context_engine.stores.tables import TableStore
 
@@ -84,18 +85,22 @@ def main() -> int:
     demo.add_argument("--runs", type=int, default=3)
     lanes = commands.add_parser("lanes", help="the same change split among sub-agents")
     lanes.add_argument("--model", default="sonnet")
+    lanes.add_argument("--keep-facts", action="store_true", help="leave the facts in the graph")
     echo = commands.add_parser("echo", help="an agent restates its briefing; see what is saved")
     echo.add_argument("--model", default="sonnet")
     echo.add_argument("--runs", type=int, default=3)
     commands.add_parser("measure", help="score each store alone and the engine")
+    commands.add_parser("report", help="rewrite the tables in docs/measurement.md from results/")
     args = parser.parse_args()
     if args.command == "settings":
         print(json.dumps(hook_settings(write=not args.read_only), indent=2))
         return 0
     if args.command == "lanes":
-        return run_lanes(args.model)
+        return run_lanes(args.model, args.keep_facts)
     if args.command == "echo":
         return run_echo(args.model, args.runs)
+    if args.command == "report":
+        return report()
     if args.command == "measure":
         return measure()
     if args.command == "demo":

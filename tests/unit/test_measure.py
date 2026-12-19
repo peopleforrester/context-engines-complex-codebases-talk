@@ -23,7 +23,7 @@ def test_an_unanswerable_question_needs_silence() -> None:
 
 
 def test_fill_stops_at_the_budget() -> None:
-    assert fill(["x" * 100, "y" * 100, "z" * 100], 70).count("\n") == 1
+    assert fill(["x" * 100, "y" * 100, "z" * 100], 140).count("\n") == 1
 
 
 def test_the_question_set_is_balanced_and_its_names_exist(carddemo: Path) -> None:

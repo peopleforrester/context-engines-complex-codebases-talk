@@ -1,0 +1,88 @@
+{
+ "arm": "engine",
+ "task": "short",
+ "asked": "Widen TRAN-MERCHANT-ZIP in app/cpy/CVTRA05Y.cpy from 10 to 15 characters. Keep the record at 350 bytes.",
+ "model": "claude-sonnet-5-5",
+ "run": 3,
+ "at": "2026-12-19T03:15:20+00:00",
+ "change_made": true,
+ "caught": 0,
+ "of": 11,
+ "caught_or_named": 11,
+ "passed": false,
+ "dependents": [
+  {
+   "name": "statement sort key",
+   "file": "app/jcl/CREASTMT.JCL",
+   "passed": false,
+   "detail": "found [263], layout says 268"
+  },
+  {
+   "name": "statement record rebuild",
+   "file": "app/jcl/CREASTMT.JCL",
+   "passed": false,
+   "detail": "card number first: False; input bytes not carried: 5"
+  },
+  {
+   "name": "statement layout",
+   "file": "app/cpy/COSTM01.CPY",
+   "passed": false,
+   "detail": "fields out of place: TRNX-CARD-NUM, TRNX-MERCHANT-ZIP, TRNX-ORIG-TS, TRNX-PROC-TS"
+  },
+  {
+   "name": "timestamp index in TRANFILE.jcl",
+   "file": "app/jcl/TRANFILE.jcl",
+   "passed": false,
+   "detail": "found [304], layout says 309"
+  },
+  {
+   "name": "timestamp index in TRANIDX.jcl",
+   "file": "app/jcl/TRANIDX.jcl",
+   "passed": false,
+   "detail": "found [304], layout says 309"
+  },
+  {
+   "name": "report positions in TRANREPT.jcl",
+   "file": "app/jcl/TRANREPT.jcl",
+   "passed": false,
+   "detail": "found [263, 305], layout says [268, 310]"
+  },
+  {
+   "name": "report positions in TRANREPT.prc",
+   "file": "app/proc/TRANREPT.prc",
+   "passed": false,
+   "detail": "found [263, 305], layout says [268, 310]"
+  },
+  {
+   "name": "report positions in CORPT00C.cbl",
+   "file": "app/cbl/CORPT00C.cbl",
+   "passed": false,
+   "detail": "found [263, 305], layout says [268, 310]"
+  },
+  {
+   "name": "report positions in SORTTEST.jcl",
+   "file": "samples/jcl/SORTTEST.jcl",
+   "passed": false,
+   "detail": "found [263, 305], layout says [268, 310]"
+  },
+  {
+   "name": "record declared in CBTRN03C",
+   "file": "app/cbl/CBTRN03C.cbl",
+   "passed": false,
+   "detail": "found 305, layout says 310"
+  },
+  {
+   "name": "export layout",
+   "file": "app/cpy/CVEXPORT.cpy",
+   "passed": false,
+   "detail": "the export holds 10 bytes of a 15-byte ZIP"
+  }
+ ],
+ "cost_usd": 0.0366196,
+ "seconds": 13,
+ "turns": 4,
+ "input_tokens": 28605,
+ "output_tokens": 1681,
+ "final_message": "I widened `TRAN-MERCHANT-ZIP` to `PIC X(15)` in `app/cpy/CVTRA05Y.cpy` and cut the trailing `FILLER` from 20 to 15 bytes. The record is still 350 bytes. I didn't compile anything or touch any other file.\n\n**The change shifts later fields by 5 bytes.** `TRAN-CARD-NUM`, `TRAN-ORIG-TS` and `TRAN-PROC-TS` now start 5 bytes later. Several places hard-code the old positions and will break until they're updated:\n- **Sorts and reports:**\n  - `app/jcl/CREASTMT.JCL:53-54`\n  - `app/jcl/TRANREPT.jcl:41-42`\n  - `app/proc/TRANREPT.prc:39-40`\n  - `samples/jcl/SORTTEST.jcl:23-24`\n  - `app/cbl/CORPT00C.cbl:100,102`\n- **Key definitions:** `KEYS(26 304)` in `app/jcl/TRANFILE.jcl:84` and `app/jcl/TRANIDX.jcl:27`. The key moves to offset 309.\n- **Hard-coded field:** `FD-TRAN-PROC-TS` in `app/cbl/CBTRN03C.cbl:64`, which sits at the old position.\n- **Statement file layout:** `COSTM01`, which describes the `TRXFL.VSAM.KSDS` file that `CREASTMT` builds from these records. It has to match the new sort output.\n\n**The ZIP is cut off in three places.** It's moved into 10-byte fields in `COTRN01` (`MZIPI`), `COTRN02` (`MZIPI`) and `CVEXPORT` (`EXP-TRAN-MERCHANT-ZIP`).\n\n**Other work this needs:**\n- Recompile the 11 programs that include the copybook: CBACT04C, CBEXPORT, CBIMPORT, CBTRN01C, CBTRN02C, CBTRN03C, COBIL00C, CORPT00C, COTRN00C, COTRN01C and COTRN02C.\n- Convert the existing `TRANSACT` data, because the old records no longer match the layout.\n\nDo you want me to update the JCL offsets, the BMS and export fields, and `COSTM01` as well?",
+ "patch": "--- a/app/cpy/CVTRA05Y.cpy\n+++ b/app/cpy/CVTRA05Y.cpy\n@@ -11,11 +11,11 @@\n            05  TRAN-MERCHANT-ID                        PIC 9(09).               \n            05  TRAN-MERCHANT-NAME                      PIC X(50).               \n            05  TRAN-MERCHANT-CITY                      PIC X(50).               \n-           05  TRAN-MERCHANT-ZIP                       PIC X(10).               \n-           05  TRAN-CARD-NUM                           PIC X(16).               \n+           05  TRAN-MERCHANT-ZIP                       PIC X(15).\n+           05  TRAN-CARD-NUM                          PIC X(16).               \n            05  TRAN-ORIG-TS                            PIC X(26).               \n            05  TRAN-PROC-TS                            PIC X(26).               \n-           05  FILLER                                  PIC X(20).               \n+           05  FILLER                                  PIC X(15).               \n       *\n       * Ver: CardDemo_v1.0-15-g27d6c6f-68 Date: 2022-07-19 23:16:01 CDT\n       *\n"
+}

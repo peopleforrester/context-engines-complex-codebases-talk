@@ -26,3 +26,26 @@ they never name. Fetched at a pinned commit by the tooling, not vendored.
 measurement shows. Postgres full-text search is the search path, and the docs say so.
 **Status:** Revisit when the corpus outgrows one Postgres.
 **Do not suggest:** claiming the results describe Elasticsearch or OpenSearch.
+
+## 2026-12-19T03:57:00Z · 2.3 · The plain arm is not a straw man
+
+A first trial asked plain agents to make every other change the repository needs, and both fixed all ten
+dependents then known, plus one the graph lacked. The demo therefore runs two wordings on three models,
+and the docs report the cells where the engine changed nothing.
+
+## 2026-12-19T03:57:00Z · 2.3 · Facts need an edit behind them
+
+A sub-agent reported an edit it had not made, and the stored fact was false. Lanes now withhold every
+fact from an agent whose files are unchanged.
+
+## 2026-12-19T03:57:00Z · 2.3 · Embeddings are committed
+
+The vectors for the pinned commit are in `vectors/` (1.7 MB, half precision), so a reader's first load
+takes seconds. Changing the texts or the model recomputes them.
+
+## 2026-12-19T03:57:00Z · 2.3 · Rejected approaches
+
+### REJECTED: Scoring the thorough request by files named in the final message
+**Why:** an agent named two index jobs to say they needed no change, and the score counted them.
+**Status:** Permanent for requests that ask for fixes.
+**Do not suggest:** a model as judge of the message; the patch already answers the question.

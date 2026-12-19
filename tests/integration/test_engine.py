@@ -50,8 +50,8 @@ def test_every_briefing_fits_its_budget(engine: Engine) -> None:
 
 
 def test_a_tight_budget_drops_whole_lines_and_says_so(engine: Engine) -> None:
-    briefing = engine.brief(CHANGE, budget_tokens=250)
-    assert briefing.tokens <= 250
+    briefing = engine.brief(CHANGE, budget_tokens=520)
+    assert briefing.tokens <= 520
     assert "more not shown" in briefing.text and "CREASTMT.JCL:53" in briefing.text
 
 

@@ -14,13 +14,14 @@ from context_engine.claude import ask
 from context_engine.corpus import ROOT, ensure_corpus
 from context_engine.demo import TASKS, fresh_copy, patch_of
 from context_engine.engine import Engine
-from context_engine.facts import Checker
+from context_engine.facts import Checker, Fact, Refusal
 from context_engine.grader import grade
 from context_engine.stores.graph import GraphStore
 from context_engine.turn import extract_facts
 from context_engine.workingcopy import WorkingCopy
 
 RESULTS = ROOT / "results" / "lanes"
+FORGET = "MATCH (f:Fact) WHERE f.writer STARTS WITH 'lane-' DETACH DELETE f"
 WORKER = """You are one of several agents making the same change. You own only these files: \
 {files}. Other agents own the rest, so edit nothing else.
 
@@ -88,6 +89,22 @@ def lane_briefing(copy: WorkingCopy, lane: Lane, copybook: str, from_byte: int) 
     return "\n".join(lines) if len(lines) > 1 else ""
 
 
+def changed_files(lane: Lane, folder: Path) -> list[str]:
+    """The lane's files that differ from the pinned commit."""
+    return [
+        name
+        for name in lane.files
+        if (folder / name).read_bytes() != (ensure_corpus() / name).read_bytes()
+    ]
+
+
+def withheld(facts: list[Fact], changed: list[str]) -> list[Refusal]:
+    """Every fact, refused, when the agent that reports them changed none of its files."""
+    if changed:
+        return []
+    return [Refusal(f, "edit", "the agent's files are unchanged") for f in facts]
+
+
 def work(lane: Lane, folder: Path, model: str, checker: Checker, kinds: Engine) -> dict[str, Any]:
     """Run one agent: pull its lane, brief it, let it edit, check its facts, push them."""
     with GraphStore() as graph, WorkingCopy(f"lane-{lane.name}", list(lane.artifacts)) as copy:
@@ -108,12 +125,14 @@ def work(lane: Lane, folder: Path, model: str, checker: Checker, kinds: Engine) 
             extra=("--permission-mode", "acceptEdits"),
         )
         found = extract_facts(prompt, reply.text, list(lane.artifacts), kinds.ontology)
-        refusals = copy.propose(found.facts, briefing, checker)
+        changed = changed_files(lane, folder)
+        refusals = withheld(found.facts, changed) or copy.propose(found.facts, briefing, checker)
         pushed = copy.push(graph)
         memory = copy.local.memory_usage().used
     return {
         "lane": lane.name,
         "files": lane.files,
+        "changed": changed,
         "pulled": size,
         "working_copy_bytes": memory,
         "briefing": briefing,
@@ -128,11 +147,15 @@ def work(lane: Lane, folder: Path, model: str, checker: Checker, kinds: Engine) 
     }
 
 
-def run_lanes(model: str, workers: int = 4) -> int:
-    """Plan the demo change, run one agent per lane at the same time, grade the result."""
+def run_lanes(model: str, keep_facts: bool = False, workers: int = 4) -> int:
+    """Plan the demo change, run one agent per lane at the same time, grade the result.
+
+    The facts leave the central graph afterwards unless `keep_facts` is set; the result file has
+    them all.
+    """
     with Engine() as engine, fresh_copy("lanes") as folder:
         lanes = plan(engine, "CVTRA05Y", 253, "TRAN-MERCHANT-ZIP")
-        engine.graph.cypher("MATCH (f:Fact) WHERE f.writer STARTS WITH 'lane-' DETACH DELETE f")
+        engine.graph.cypher(FORGET)
         kinds = {r["id"]: r["kind"] for r in engine.tables.run("lexicon")}
         # Evidence is read from the agents' checkout, where the cited lines now live.
         checker = Checker(engine.ontology, folder, kinds)
@@ -146,9 +169,12 @@ def run_lanes(model: str, workers: int = 4) -> int:
                 print(
                     f"[{i}/{len(lanes)}] {record['lane']}: {record['pulled']['artifacts']} "
                     f"artifacts pulled, {len(record['written'])} facts written, "
-                    f"{len(record['refused'])} refused, {record['seconds']} s",
+                    f"{len(record['refused'])} refused, {record['seconds']} s"
+                    + ("" if record["changed"] else "; NO FILE CHANGED, facts withheld"),
                     flush=True,
                 )
+        if not keep_facts:
+            engine.graph.cypher(FORGET)
         result = grade(folder)
         patch = patch_of(folder)
         edited = {line[6:].strip() for line in patch.splitlines() if line.startswith("+++ b/")}
@@ -161,6 +187,7 @@ def run_lanes(model: str, workers: int = 4) -> int:
         "of": len(result.dependents),
         "passed": result.passed,
         "edited_outside_lanes": outside,
+        "lanes_without_an_edit": [r["lane"] for r in records if not r["changed"]],
         "cost_usd": round(sum(r["cost_usd"] + r["extraction_cost_usd"] for r in records), 4),
         "dependents": [asdict(c) for c in result.dependents],
         "lanes": records,

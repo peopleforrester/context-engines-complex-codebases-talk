@@ -1,0 +1,9 @@
+Context Engines for Complex Codebases
+Copyright 2026 Michael Forrester
+
+The tooling downloads AWS CardDemo (https://github.com/aws-samples/aws-mainframe-modernization-carddemo)
+at a pinned commit and does not redistribute it as a whole. Short excerpts appear in result files,
+tests and documentation, and vectors/ holds embeddings computed from its text.
+
+CardDemo is licensed under the Apache License, Version 2.0:
+Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.

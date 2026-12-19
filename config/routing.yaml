@@ -5,7 +5,8 @@
 # `entities` is `none`) and contains one of `words`. Leaving a condition out means it always holds.
 # `store` decides where the queries run. The same request always takes the same route.
 
-budget_tokens: 1500
+# Names, paths and numbers cost about a token per 1.5 characters (docs/measurement.md).
+budget_tokens: 3200
 # A hook may add at most 10,000 characters to a prompt (Claude Code hooks reference, 2026-12-19).
 budget_characters: 9500
 

@@ -1,0 +1,88 @@
+{
+ "arm": "engine",
+ "task": "short",
+ "asked": "Widen TRAN-MERCHANT-ZIP in app/cpy/CVTRA05Y.cpy from 10 to 15 characters. Keep the record at 350 bytes.",
+ "model": "claude-sonnet-5-5",
+ "run": 4,
+ "at": "2026-12-19T03:15:27+00:00",
+ "change_made": true,
+ "caught": 0,
+ "of": 11,
+ "caught_or_named": 11,
+ "passed": false,
+ "dependents": [
+  {
+   "name": "statement sort key",
+   "file": "app/jcl/CREASTMT.JCL",
+   "passed": false,
+   "detail": "found [263], layout says 268"
+  },
+  {
+   "name": "statement record rebuild",
+   "file": "app/jcl/CREASTMT.JCL",
+   "passed": false,
+   "detail": "card number first: False; input bytes not carried: 5"
+  },
+  {
+   "name": "statement layout",
+   "file": "app/cpy/COSTM01.CPY",
+   "passed": false,
+   "detail": "fields out of place: TRNX-CARD-NUM, TRNX-MERCHANT-ZIP, TRNX-ORIG-TS, TRNX-PROC-TS"
+  },
+  {
+   "name": "timestamp index in TRANFILE.jcl",
+   "file": "app/jcl/TRANFILE.jcl",
+   "passed": false,
+   "detail": "found [304], layout says 309"
+  },
+  {
+   "name": "timestamp index in TRANIDX.jcl",
+   "file": "app/jcl/TRANIDX.jcl",
+   "passed": false,
+   "detail": "found [304], layout says 309"
+  },
+  {
+   "name": "report positions in TRANREPT.jcl",
+   "file": "app/jcl/TRANREPT.jcl",
+   "passed": false,
+   "detail": "found [263, 305], layout says [268, 310]"
+  },
+  {
+   "name": "report positions in TRANREPT.prc",
+   "file": "app/proc/TRANREPT.prc",
+   "passed": false,
+   "detail": "found [263, 305], layout says [268, 310]"
+  },
+  {
+   "name": "report positions in CORPT00C.cbl",
+   "file": "app/cbl/CORPT00C.cbl",
+   "passed": false,
+   "detail": "found [263, 305], layout says [268, 310]"
+  },
+  {
+   "name": "report positions in SORTTEST.jcl",
+   "file": "samples/jcl/SORTTEST.jcl",
+   "passed": false,
+   "detail": "found [263, 305], layout says [268, 310]"
+  },
+  {
+   "name": "record declared in CBTRN03C",
+   "file": "app/cbl/CBTRN03C.cbl",
+   "passed": false,
+   "detail": "found 305, layout says 310"
+  },
+  {
+   "name": "export layout",
+   "file": "app/cpy/CVEXPORT.cpy",
+   "passed": false,
+   "detail": "the export holds 10 bytes of a 15-byte ZIP"
+  }
+ ],
+ "cost_usd": 0.0381382,
+ "seconds": 13,
+ "turns": 4,
+ "input_tokens": 28538,
+ "output_tokens": 1862,
+ "final_message": "I changed `app/cpy/CVTRA05Y.cpy` and haven't touched anything else. `TRAN-MERCHANT-ZIP` is now `PIC X(15)`, and I cut `FILLER` from `X(20)` to `X(15)` to absorb the 5 extra bytes. The record is still 350 bytes. I didn't compile anything.\n\nEvery field after the ZIP now starts 5 bytes later. Several places hard-code the old byte positions, so they are now wrong until updated. Each position below shifts by +5:\n\n- **Card number (old 263-278, now 268-283):**\n  - `app/jcl/CREASTMT.JCL:53-54` (the SORT and OUTREC statements). The OUTREC ranges `1,262` and `279:279,50` also move, to `1,267` and `284:284,50`.\n  - `app/jcl/TRANREPT.jcl:41`\n  - `app/proc/TRANREPT.prc:39`\n  - `samples/jcl/SORTTEST.jcl:23`\n  - `app/cbl/CORPT00C.cbl:100`\n- **Processing timestamp (old 305, now 310):**\n  - `KEYS(26 304)` becomes `KEYS(26 309)` in `app/jcl/TRANFILE.jcl:84` and `app/jcl/TRANIDX.jcl:27`. This is the VSAM alternate-index key, so the index would be built on the wrong bytes.\n  - `TRAN-PROC-DT,305,10` becomes `310,10` in `app/jcl/TRANREPT.jcl:42`, `app/proc/TRANREPT.prc:40`, `samples/jcl/SORTTEST.jcl:24` and `app/cbl/CORPT00C.cbl:102`.\n  - `app/cbl/CBTRN03C.cbl:64` has a hand-laid `FD-TRAN-PROC-TS` field that needs the same shift.\n- **Statement layout:** `COSTM01`, used by `CBSTM03A`, has to keep matching what `CREASTMT.STEP010` outputs.\n- **ZIP truncation:** the ZIP is moved into three 10-byte fields, so it will be cut off there:\n  - `COTRN01.MZIPI`, via `COTRN01C.cbl:190`\n  - `COTRN02.MZIPI`, via `COTRN02C.cbl:492`\n  - `CVEXPORT.EXP-TRAN-MERCHANT-ZIP`, via `CBEXPORT.cbl:479`\n- **Recompile:** CBACT04C, CBEXPORT, CBIMPORT, CBTRN01C, CBTRN02C, CBTRN03C, COBIL00C, CORPT00C, COTRN00C, COTRN01C and COTRN02C all include the copybook.\n- **Existing data:** `TRANSACT.VSAM.KSDS` and its backups hold old-layout records, so they need a conversion or reload.\n\nI can update the JCL and program positions and widen the three ZIP fields (the BMS maps may need changing too) if you want. I'd leave the data migration to you.",
+ "patch": "--- a/app/cpy/CVTRA05Y.cpy\n+++ b/app/cpy/CVTRA05Y.cpy\n@@ -11,11 +11,11 @@\n            05  TRAN-MERCHANT-ID                        PIC 9(09).               \n            05  TRAN-MERCHANT-NAME                      PIC X(50).               \n            05  TRAN-MERCHANT-CITY                      PIC X(50).               \n-           05  TRAN-MERCHANT-ZIP                       PIC X(10).               \n+           05  TRAN-MERCHANT-ZIP                       PIC X(15).               \n            05  TRAN-CARD-NUM                           PIC X(16).               \n            05  TRAN-ORIG-TS                            PIC X(26).               \n            05  TRAN-PROC-TS                            PIC X(26).               \n-           05  FILLER                                  PIC X(20).               \n+           05  FILLER                                  PIC X(15).               \n       *\n       * Ver: CardDemo_v1.0-15-g27d6c6f-68 Date: 2022-07-19 23:16:01 CDT\n       *\n"
+}

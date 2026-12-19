@@ -1,5 +1,5 @@
 {
- "at": "2026-12-19T03:14:12+00:00",
+ "at": "2026-12-19T03:54:25+00:00",
  "carddemo": "59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e",
  "questions": 40,
  "calibration": {
@@ -28,7 +28,7 @@
    "aggregate": 1.0,
    "unanswerable": 1.0,
    "all": 0.7,
-   "mean_tokens": 119,
+   "mean_tokens": 253,
    "median_ms": 5,
    "missing": {
     "chain-8": [
@@ -82,7 +82,7 @@
    "aggregate": 1.0,
    "unanswerable": 1.0,
    "all": 0.7,
-   "mean_tokens": 119,
+   "mean_tokens": 253,
    "median_ms": 2,
    "missing": {
     "chain-8": [
@@ -136,8 +136,8 @@
    "aggregate": 0.28,
    "unanswerable": 0.0,
    "all": 0.41,
-   "mean_tokens": 1337,
-   "median_ms": 26,
+   "mean_tokens": 2853,
+   "median_ms": 30,
    "missing": {
     "chain-1": [
      "CREASTMT",
@@ -230,8 +230,8 @@
    "aggregate": 0.09,
    "unanswerable": 0.12,
    "all": 0.37,
-   "mean_tokens": 1308,
-   "median_ms": 27,
+   "mean_tokens": 2831,
+   "median_ms": 35,
    "missing": {
     "chain-1": [
      "CREASTMT",
@@ -338,8 +338,8 @@
    "aggregate": 1.0,
    "unanswerable": 0.5,
    "all": 0.8,
-   "mean_tokens": 472,
-   "median_ms": 19,
+   "mean_tokens": 1006,
+   "median_ms": 15,
    "missing": {
     "chain-8": [
      "CREASTMT",
@@ -371,8 +371,8 @@
    "chain": 0.88,
    "lookup": 0.62,
    "all": 0.75,
-   "mean_tokens": 259,
-   "median_ms": 16,
+   "mean_tokens": 552,
+   "median_ms": 6,
    "missing": {
     "chain-8": [
      "CREASTMT",
@@ -398,8 +398,8 @@
    "chain": 0.86,
    "lookup": 0.56,
    "all": 0.71,
-   "mean_tokens": 1217,
-   "median_ms": 24,
+   "mean_tokens": 2598,
+   "median_ms": 16,
    "missing": {
     "chain-1": [
      "TRANIDX",
@@ -432,8 +432,8 @@
    "chain": 0.21,
    "lookup": 0.25,
    "all": 0.23,
-   "mean_tokens": 71,
-   "median_ms": 7,
+   "mean_tokens": 152,
+   "median_ms": 4,
    "missing": {
     "chain-1": [
      "CREASTMT",
