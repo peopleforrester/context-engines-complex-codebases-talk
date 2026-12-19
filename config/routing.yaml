@@ -1,0 +1,99 @@
+# ABOUTME: The routing rules: which store answers which kind of question, and why.
+# ABOUTME: Every rule whose conditions hold fires; the briefing fills in the order listed here.
+
+# A rule fires when the request names an artifact of one of `entities` (or names none, when
+# `entities` is `none`) and contains one of `words`. Leaving a condition out means it always holds.
+# `store` decides where the queries run. The same request always takes the same route.
+
+budget_tokens: 1500
+# A hook may add at most 10,000 characters to a prompt (Claude Code hooks reference, 2026-12-19).
+budget_characters: 9500
+
+# "yes, do that" names nothing. A short message like it is routed with the latest earlier message
+# that names an artifact.
+follow_up:
+  max_words: 10
+  words: [yes, "yes,", ok, okay, sure, go, do, proceed, continue, that, it, those, them, this, same]
+
+rules:
+  - name: layout_change
+    entities: [Field, Copybook]
+    words: [change, changes, changing, widen, widening, resize, extend, expand, shorten, shrink,
+            modify, move, remove, add, grow, longer, impact, affect, affects, affected, break,
+            breaks, depend, depends, dependents, rely, relies, touch, safe, update, offset,
+            offsets, position, positions]
+    store: graph
+    queries: [layout_impact, reshaped_layouts, copybook_users]
+    why: "The dependents are several links away in files that never name the copybook."
+
+  - name: program_change
+    entities: [Program]
+    words: [change, changes, changing, modify, replace, rewrite, retire, remove, delete, impact,
+            affect, affects, affected, break, breaks, depend, depends, dependents, calls, call,
+            callers, called, reach, reaches, runs, run, starts, start, uses, safe, update]
+    store: graph
+    queries: [program_impact]
+    why: "Callers of callers, menus, transactions and jobs are a walk of unknown depth."
+
+  - name: chain
+    entities: [Program, Copybook, Field, Job, Procedure, Dataset, Transaction, Table, Mapset]
+    at_least: 2
+    words: [between, connect, connects, connected, connection, path, chain, link, linked, related,
+            relate, reach, reaches]
+    store: graph
+    queries: [path_between]
+    why: "The request gives both ends and asks for the links in the middle."
+
+  - name: job_order
+    entities: [Job]
+    words: [before, after, order, schedule, scheduled, wait, waits, first, next, follows, precede,
+            downstream, upstream, late, fails, fail]
+    store: graph
+    queries: [job_order]
+    why: "Schedule conditions chain from job to job."
+
+  - name: dataset_use
+    entities: [Dataset]
+    store: graph
+    queries: [dataset_use]
+    why: "Programs name a DD or CICS file, jobs name the dataset; the graph joins the two."
+
+  - name: count
+    words: [how many, number of, count, total]
+    store: sql
+    queries: [count_by_kind]
+    why: "Counting is a scan with a filter."
+
+  - name: rank
+    words: [most, largest, biggest, longest, top]
+    store: sql
+    queries: [rank]
+    why: "Ranking needs every row, not the closest few."
+
+  - name: unused
+    words: [unused, never used, not used, no program, nobody, orphan, orphaned, dead]
+    store: sql
+    queries: [unused]
+    why: "The answer is what is missing, which no similarity search can return."
+
+  - name: literal
+    entities: literal
+    store: search
+    queries: [search_literal]
+    why: "An exact string needs an exact match."
+
+  - name: about
+    entities: [Program, Copybook, Field, Job, Procedure, Dataset, Transaction, Table, Mapset]
+    unless: [layout_change, program_change, chain, job_order, dataset_use]
+    store: graph
+    queries: [about]
+    why: "The request names an artifact without saying what it wants to know."
+
+  - name: meaning
+    entities: none
+    words: [how, why, what, where, which, explain, describe, find, show]
+    unless: [count, rank, unused, literal]
+    store: vector
+    queries: [search_meaning]
+    minimum_score: 0.0
+    why: "The request describes behavior in words the code may not use."

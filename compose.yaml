@@ -1,0 +1,32 @@
+# ABOUTME: The two databases the engine uses, bound to this machine only.
+# ABOUTME: Demo passwords: nothing here holds private data.
+name: context-engine
+services:
+  neo4j:
+    image: neo4j:2026.10.2-community@sha256:b7e43b361ed07269cd64dc00bfc8127f61606062dcf42fbbf12527071419bcd7
+    ports: ["127.0.0.1:17687:7687", "127.0.0.1:17474:7474"]
+    environment:
+      NEO4J_AUTH: neo4j/context-engine
+      NEO4J_server_memory_heap_max__size: 1G
+      NEO4J_server_memory_pagecache_size: 256M
+    labels: &labels
+      fleet.repo: context-engines-complex-codebases-talk
+      fleet.purpose: context engine demo
+      fleet.kind: test
+    healthcheck:
+      test: ["CMD", "cypher-shell", "-u", "neo4j", "-p", "context-engine", "RETURN 1"]
+      interval: 5s
+      timeout: 10s
+      retries: 30
+  postgres:
+    image: pgvector/pgvector:0.8.7-pg18-trixie@sha256:ab49524d18df7200b74ac9a475e1db6297fc1eb57da4c214c63d10ecc4b754fa
+    ports: ["127.0.0.1:15433:5432"]
+    environment:
+      POSTGRES_PASSWORD: context-engine
+      POSTGRES_DB: context_engine
+    labels: *labels
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d context_engine"]
+      interval: 3s
+      timeout: 5s
+      retries: 30

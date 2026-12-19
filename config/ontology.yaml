@@ -1,0 +1,44 @@
+# ABOUTME: The ontology: what kinds of things exist, how they relate, and what may be recorded.
+# ABOUTME: Loading, routing and fact checks all read this file, so a word means one thing.
+
+kinds:
+  Program: {description: "A COBOL program, online or batch", phrases: [program, module]}
+  Copybook: {description: "A shared record or constant declaration", phrases: [copybook, record layout]}
+  Field: {description: "A data item with a byte position inside a copybook", phrases: [field, column]}
+  Job: {description: "A JCL job", phrases: [job, batch job]}
+  Procedure: {description: "A cataloged JCL procedure", phrases: [procedure, proc]}
+  Step: {description: "One EXEC step of a job or procedure", phrases: [step]}
+  Dataset: {description: "A file: VSAM cluster, index or sequential dataset", phrases: [dataset, file, data set]}
+  Transaction: {description: "A CICS transaction code", phrases: [transaction code, transid]}
+  Mapset: {description: "A BMS screen definition", phrases: [screen, mapset, map]}
+  Table: {description: "A Db2 table", phrases: [table, db2 table]}
+
+# from, to: allowed kinds at each end. meaning: how a briefing words the link.
+relations:
+  HAS_FIELD: {from: [Copybook], to: [Field], meaning: "declares"}
+  COPIES: {from: [Program], to: [Copybook], meaning: "includes"}
+  CALLS: {from: [Program], to: [Program], meaning: "calls"}
+  TRANSFERS_TO: {from: [Program], to: [Program], meaning: "hands control to"}
+  SHOWS: {from: [Program], to: [Mapset], meaning: "shows screen"}
+  QUERIES: {from: [Program], to: [Table], meaning: "queries"}
+  STARTS: {from: [Transaction], to: [Program], meaning: "starts"}
+  HAS_STEP: {from: [Job, Procedure], to: [Step], meaning: "has step"}
+  RUNS: {from: [Step], to: [Program], meaning: "runs"}
+  READS: {from: [Program, Step], to: [Dataset], meaning: "reads"}
+  WRITES: {from: [Program, Step], to: [Dataset], meaning: "writes"}
+  DEFINES: {from: [Step], to: [Dataset], meaning: "defines"}
+  INDEXES: {from: [Dataset], to: [Dataset], meaning: "is an index over"}
+  SHAPED_BY: {from: [Dataset], to: [Copybook], meaning: "holds records laid out by"}
+  COPIED_TO: {from: [Dataset], to: [Dataset], meaning: "is copied to"}
+  HARDCODES: {from: [Step], to: [Dataset], meaning: "hardcodes byte positions in"}
+  RUNS_AFTER: {from: [Job], to: [Job], meaning: "runs after"}
+
+# What an agent may record about an artifact. One value per attribute: a later fact on the same
+# subject and attribute replaces the earlier one, which stays in the history.
+attributes:
+  purpose: {about: [Program, Copybook, Job, Procedure, Step, Dataset, Table, Mapset, Transaction]}
+  business_rule: {about: [Program, Copybook, Field, Table]}
+  change_status: {about: [Program, Copybook, Field, Job, Procedure, Step, Dataset, Table, Mapset]}
+  change_risk: {about: [Program, Copybook, Field, Job, Procedure, Step, Dataset, Table]}
+  owner: {about: [Program, Copybook, Job, Procedure, Dataset, Table, Transaction]}
+  target_design: {about: [Program, Copybook, Job, Procedure, Dataset, Table, Transaction]}

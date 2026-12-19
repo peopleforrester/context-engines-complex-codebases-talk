@@ -1,0 +1,15 @@
+# ABOUTME: A deliberately narrow ontology for the ablation: source code only, no data or jobs.
+# ABOUTME: It shows what a schema costs when it leaves out relations the questions need.
+
+kinds:
+  Program: {description: "A COBOL program", phrases: [program, module]}
+  Copybook: {description: "A shared declaration", phrases: [copybook, record layout]}
+  Field: {description: "A data item", phrases: [field, column]}
+
+relations:
+  HAS_FIELD: {from: [Copybook], to: [Field], meaning: "declares"}
+  COPIES: {from: [Program], to: [Copybook], meaning: "includes"}
+  CALLS: {from: [Program], to: [Program], meaning: "calls"}
+
+attributes:
+  purpose: {about: [Program, Copybook]}
