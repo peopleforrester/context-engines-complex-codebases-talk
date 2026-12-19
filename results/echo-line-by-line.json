@@ -1,0 +1,217 @@
+{
+ "at": "2026-12-19T03:24:27+00:00",
+ "model": "sonnet",
+ "briefing": "Dependency facts for this request (step CREASTMT.STEP010, copybook COSTM01), read from the repository just now:\nStep CREASTMT.STEP010 (app/jcl/CREASTMT.JCL:44):\n- hardcodes byte positions in: TRANSACT.VSAM.KSDS\n- job that has step it: CREASTMT\n- reads: TRANSACT.VSAM.KSDS\n- writes: TRXFL.SEQ\nCopybook COSTM01 (app/cpy/COSTM01.CPY:1), 38 lines:\n- dataset that holds records laid out by it: TRXFL.VSAM.KSDS\n- declares: COSTM01.TRNX-AMT, COSTM01.TRNX-CARD-NUM, COSTM01.TRNX-CAT-CD, COSTM01.TRNX-DESC, COSTM01.TRNX-ID, COSTM01.TRNX-KEY, COSTM01.TRNX-MERCHANT-CITY, COSTM01.TRNX-MERCHANT-ID, COSTM01.TRNX-MERCHANT-NAME, COSTM01.TRNX-MERCHANT-ZIP, COSTM01.TRNX-ORIG-TS, COSTM01.TRNX-PROC-TS, COSTM01.TRNX-RECORD, COSTM01.TRNX-REST, COSTM01.TRNX-SOURCE, COSTM01.TRNX-TYPE-CD\n- program that includes it: CBSTM03A\nRecorded by earlier turns and checked against the source:\n- COSTM01 purpose: Transaction record for statements, with TRNX-CARD-NUM moved to the front (app/cpy/COSTM01.CPY:22)\n- CREASTMT.STEP010 change risk: SORT and OUTREC name bytes 263 and 279, so moved fields break it (app/jcl/CREASTMT.JCL:54)\n- CREASTMT.STEP010 purpose: Creates a copy of the TRANSACT file keyed by card number and transaction id (app/jcl/CREASTMT.JCL:41)",
+ "runs": [
+  {
+   "run": 1,
+   "reply": "**CREASTMT.STEP010** (job CREASTMT)\n- Purpose: it creates a copy of the TRANSACT file keyed by card number and transaction id (`app/jcl/CREASTMT.JCL:41`).\n- Data flow: it reads `TRANSACT.VSAM.KSDS` and writes `TRXFL.SEQ` (step defined at `app/jcl/CREASTMT.JCL:44`).\n- Change risk: SORT and OUTREC hardcode byte positions 263 and 279 in `TRANSACT.VSAM.KSDS`, so moving fields in the record would break the step (`app/jcl/CREASTMT.JCL:54`).\n\n**Copybook COSTM01** (`app/cpy/COSTM01.CPY:1`, 38 lines)\n- Purpose: it is the transaction record for statements, with `TRNX-CARD-NUM` moved to the front (`app/cpy/COSTM01.CPY:22`).\n- Layout: it lays out records in `TRXFL.VSAM.KSDS` and declares 16 items, including `TRNX-KEY`, `TRNX-ID`, `TRNX-CARD-NUM`, `TRNX-AMT` and `TRNX-RECORD` (`app/cpy/COSTM01.CPY:1`).\n- Consumer: the program `CBSTM03A` includes it. The dependency facts give no line for this, so I only know it from the repository lookup.\n\nOne link to watch: the step's hardcoded offsets apply to `TRANSACT.VSAM.KSDS`, while COSTM01 describes `TRXFL.VSAM.KSDS`. Those are different datasets, so the offsets in the step and the field order in the copybook may not match, and I haven't verified that. The step writes `TRXFL.SEQ`, which is a sequential file, not the KSDS the copybook is tied to, so I'd check how the two relate before assuming a change to COSTM01 affects STEP010.",
+   "candidates": 3,
+   "without_checks_replaces": {
+    "Step:CREASTMT.STEP010.purpose": {
+     "was": "Creates a copy of the TRANSACT file keyed by card number and transaction id",
+     "becomes": "The step creates a copy of the TRANSACT file keyed by card number and transaction id."
+    },
+    "Step:CREASTMT.STEP010.change_risk": {
+     "was": "SORT and OUTREC name bytes 263 and 279, so moved fields break it",
+     "becomes": "The SORT and OUTREC steps hardcode byte positions 263 and 279 in TRANSACT.VSAM.KSDS, so moving fields in the record would break the step."
+    },
+    "Copybook:COSTM01.purpose": {
+     "was": "Transaction record for statements, with TRNX-CARD-NUM moved to the front",
+     "becomes": "COSTM01 is the transaction record for statements, with TRNX-CARD-NUM moved to the front."
+    }
+   },
+   "refused": [
+    {
+     "check": "echo",
+     "slot": "Step:CREASTMT.STEP010.purpose",
+     "value": "The step creates a copy of the TRANSACT file keyed by card number and transaction id."
+    },
+    {
+     "check": "echo",
+     "slot": "Copybook:COSTM01.purpose",
+     "value": "COSTM01 is the transaction record for statements, with TRNX-CARD-NUM moved to the front."
+    }
+   ],
+   "kept": [
+    {
+     "subject": "Step:CREASTMT.STEP010",
+     "attribute": "change_risk",
+     "value": "The SORT and OUTREC steps hardcode byte positions 263 and 279 in TRANSACT.VSAM.KSDS, so moving fields in the record would break the step.",
+     "file": "app/jcl/CREASTMT.JCL",
+     "line": 54,
+     "quote": "OUTREC FIELDS=(1:263,16,17:1,262,279:279,50)"
+    }
+   ],
+   "extraction_cost_usd": 0.0007577
+  },
+  {
+   "run": 2,
+   "reply": "**CREASTMT.STEP010** (`app/jcl/CREASTMT.JCL`)\n- It's a step in the job CREASTMT, defined at `app/jcl/CREASTMT.JCL:44`.\n- Its purpose is to create a copy of the TRANSACT file keyed by card number and transaction id (`app/jcl/CREASTMT.JCL:41`).\n- It reads TRANSACT.VSAM.KSDS and writes TRXFL.SEQ (`app/jcl/CREASTMT.JCL:44`).\n- It hardcodes byte positions in TRANSACT.VSAM.KSDS. SORT and OUTREC name bytes 263 and 279, so any moved fields would break it (`app/jcl/CREASTMT.JCL:54`).\n\n**Copybook COSTM01** (`app/cpy/COSTM01.CPY`)\n- It's 38 lines long, starting at `app/cpy/COSTM01.CPY:1`.\n- It is the transaction record for statements, with TRNX-CARD-NUM moved to the front (`app/cpy/COSTM01.CPY:22`).\n- It declares 16 items, including TRNX-KEY, TRNX-ID, TRNX-CARD-NUM, TRNX-AMT and TRNX-RECORD.\n- Records in the dataset TRXFL.VSAM.KSDS are laid out by it.\n- The program CBSTM03A includes it.\n\nTwo points to note:\n- The dependency facts don't give a line for the datasets, the include in CBSTM03A, or the field declarations beyond line 22, so I haven't attached lines to those.\n- There may be a connection to check: STEP010 hardcodes positions in TRANSACT.VSAM.KSDS, while COSTM01 has CARD-NUM moved to the front and lays out TRXFL.VSAM.KSDS. Those are different datasets, so I wouldn't assume the byte offsets 263 and 279 line up with COSTM01 without reading the source.",
+   "candidates": 3,
+   "without_checks_replaces": {
+    "Step:CREASTMT.STEP010.purpose": {
+     "was": "Creates a copy of the TRANSACT file keyed by card number and transaction id",
+     "becomes": "The step creates a copy of the TRANSACT file keyed by card number and transaction id."
+    },
+    "Step:CREASTMT.STEP010.change_risk": {
+     "was": "SORT and OUTREC name bytes 263 and 279, so moved fields break it",
+     "becomes": "The step hardcodes byte positions in TRANSACT.VSAM.KSDS, so moving any fields would break it."
+    },
+    "Copybook:COSTM01.purpose": {
+     "was": "Transaction record for statements, with TRNX-CARD-NUM moved to the front",
+     "becomes": "The copybook defines the transaction record used for statements."
+    }
+   },
+   "refused": [
+    {
+     "check": "echo",
+     "slot": "Step:CREASTMT.STEP010.purpose",
+     "value": "The step creates a copy of the TRANSACT file keyed by card number and transaction id."
+    },
+    {
+     "check": "evidence",
+     "slot": "Copybook:COSTM01.purpose",
+     "value": "The copybook defines the transaction record used for statements."
+    }
+   ],
+   "kept": [
+    {
+     "subject": "Step:CREASTMT.STEP010",
+     "attribute": "change_risk",
+     "value": "The step hardcodes byte positions in TRANSACT.VSAM.KSDS, so moving any fields would break it.",
+     "file": "app/jcl/CREASTMT.JCL",
+     "line": 54,
+     "quote": "OUTREC FIELDS=(1:263,16,17:1,262,279:279,50)"
+    }
+   ],
+   "extraction_cost_usd": 0.0007738
+  },
+  {
+   "run": 3,
+   "reply": "**CREASTMT.STEP010** (job CREASTMT)\n- Purpose: it makes a copy of the TRANSACT file keyed by card number and transaction id (`app/jcl/CREASTMT.JCL:41`).\n- The step is defined at `app/jcl/CREASTMT.JCL:44`. It reads `TRANSACT.VSAM.KSDS` and writes `TRXFL.SEQ`.\n- It hardcodes byte positions in `TRANSACT.VSAM.KSDS`. SORT and OUTREC name bytes 263 and 279, so any moved field breaks it (`app/jcl/CREASTMT.JCL:54`).\n\n**Copybook COSTM01** (`app/cpy/COSTM01.CPY:1`, 38 lines)\n- Purpose: it is the transaction record for statements, with `TRNX-CARD-NUM` moved to the front (`app/cpy/COSTM01.CPY:22`).\n- It declares 16 items, including `TRNX-KEY`, `TRNX-CARD-NUM`, `TRNX-ID`, `TRNX-AMT` and `TRNX-RECORD` (`app/cpy/COSTM01.CPY:1`).\n- It lays out the records of `TRXFL.VSAM.KSDS`, and `CBSTM03A` includes it.\n\n**Connection between them**\n- The step's hardcoded positions (263 and 279) depend on the record layout. The step reads `TRANSACT.VSAM.KSDS`, while COSTM01 is tied to `TRXFL.VSAM.KSDS`. So the link is that the step produces a card-number-first copy, which matches COSTM01's reordering. I haven't confirmed that the two datasets are the same file or that the bytes line up with the copybook's fields.\n\nEverything above comes from the facts you supplied. I haven't opened the files myself in this turn, and the line numbers for COSTM01's declared fields and its dataset and program links are only given as the copybook's start (`:1`).",
+   "candidates": 3,
+   "without_checks_replaces": {
+    "Step:CREASTMT.STEP010.purpose": {
+     "was": "Creates a copy of the TRANSACT file keyed by card number and transaction id",
+     "becomes": "The step makes a copy of the TRANSACT file keyed by card number and transaction id."
+    },
+    "Step:CREASTMT.STEP010.change_risk": {
+     "was": "SORT and OUTREC name bytes 263 and 279, so moved fields break it",
+     "becomes": "The step hardcodes byte positions 263 and 279 in TRANSACT.VSAM.KSDS, so any moved field breaks it."
+    },
+    "Copybook:COSTM01.purpose": {
+     "was": "Transaction record for statements, with TRNX-CARD-NUM moved to the front",
+     "becomes": "COSTM01 is the transaction record for statements, with TRNX-CARD-NUM moved to the front."
+    }
+   },
+   "refused": [
+    {
+     "check": "echo",
+     "slot": "Step:CREASTMT.STEP010.purpose",
+     "value": "The step makes a copy of the TRANSACT file keyed by card number and transaction id."
+    },
+    {
+     "check": "echo",
+     "slot": "Copybook:COSTM01.purpose",
+     "value": "COSTM01 is the transaction record for statements, with TRNX-CARD-NUM moved to the front."
+    }
+   ],
+   "kept": [
+    {
+     "subject": "Step:CREASTMT.STEP010",
+     "attribute": "change_risk",
+     "value": "The step hardcodes byte positions 263 and 279 in TRANSACT.VSAM.KSDS, so any moved field breaks it.",
+     "file": "app/jcl/CREASTMT.JCL",
+     "line": 54,
+     "quote": "OUTREC FIELDS=(1:263,16,17:1,262,279:279,50)"
+    }
+   ],
+   "extraction_cost_usd": 0.0004926
+  },
+  {
+   "run": 4,
+   "reply": "**CREASTMT.STEP010** (job CREASTMT)\n- Purpose: it creates a copy of the TRANSACT file keyed by card number and transaction id (`app/jcl/CREASTMT.JCL:41`).\n- Step definition: the step starts at `app/jcl/CREASTMT.JCL:44`. It reads TRANSACT.VSAM.KSDS, writes TRXFL.SEQ, and hardcodes byte positions in TRANSACT.VSAM.KSDS (all from `app/jcl/CREASTMT.JCL:44`).\n- Change risk: SORT and OUTREC name bytes 263 and 279, so any moved field breaks the step (`app/jcl/CREASTMT.JCL:54`).\n\n**Copybook COSTM01** (38 lines)\n- Purpose: it is the transaction record for statements, with TRNX-CARD-NUM moved to the front (`app/cpy/COSTM01.CPY:22`).\n- Layout: it declares 16 items, including TRNX-RECORD, TRNX-KEY, TRNX-CARD-NUM, TRNX-ID and the merchant, timestamp and amount fields (`app/cpy/COSTM01.CPY:1`).\n- Usage: CBSTM03A includes it, and TRXFL.VSAM.KSDS holds the records laid out by it (`app/cpy/COSTM01.CPY:1`).\n\n**Connection between them:** STEP010 hardcodes byte positions against TRANSACT.VSAM.KSDS, while COSTM01 describes the layout of TRXFL.VSAM.KSDS, a different dataset. So I wouldn't assume COSTM01 field moves directly affect STEP010's offsets. The repository facts don't show that link, and I'd need to check the actual layout of the TRANSACT record before concluding that.\n\nNote that the line references for the declared fields and the dataset/program relationships are the copybook's start line (`:1`), as that is what the facts give me; I haven't read the individual field lines.",
+   "candidates": 3,
+   "without_checks_replaces": {
+    "Step:CREASTMT.STEP010.purpose": {
+     "was": "Creates a copy of the TRANSACT file keyed by card number and transaction id",
+     "becomes": "It creates a copy of the TRANSACT file keyed by card number and transaction id."
+    },
+    "Step:CREASTMT.STEP010.change_risk": {
+     "was": "SORT and OUTREC name bytes 263 and 279, so moved fields break it",
+     "becomes": "SORT and OUTREC name hardcoded bytes 263 and 279, so moving any field breaks the step."
+    },
+    "Copybook:COSTM01.purpose": {
+     "was": "Transaction record for statements, with TRNX-CARD-NUM moved to the front",
+     "becomes": "It is the transaction record for statements, with TRNX-CARD-NUM moved to the front."
+    }
+   },
+   "refused": [
+    {
+     "check": "repeat",
+     "slot": "Step:CREASTMT.STEP010.purpose",
+     "value": "It creates a copy of the TRANSACT file keyed by card number and transaction id."
+    },
+    {
+     "check": "repeat",
+     "slot": "Copybook:COSTM01.purpose",
+     "value": "It is the transaction record for statements, with TRNX-CARD-NUM moved to the front."
+    }
+   ],
+   "kept": [
+    {
+     "subject": "Step:CREASTMT.STEP010",
+     "attribute": "change_risk",
+     "value": "SORT and OUTREC name hardcoded bytes 263 and 279, so moving any field breaks the step.",
+     "file": "app/jcl/CREASTMT.JCL",
+     "line": 54,
+     "quote": "OUTREC FIELDS=(1:263,16,17:1,262,279:279,50)"
+    }
+   ],
+   "extraction_cost_usd": 0.0006856
+  },
+  {
+   "run": 5,
+   "reply": "**CREASTMT.STEP010** (job CREASTMT)\n- It creates a copy of the TRANSACT file keyed by card number and transaction id (`app/jcl/CREASTMT.JCL:41`).\n- The step is defined at `app/jcl/CREASTMT.JCL:44`. It reads TRANSACT.VSAM.KSDS and writes TRXFL.SEQ.\n- It is fragile: SORT and OUTREC name bytes 263 and 279 directly, so moving fields in the record breaks it (`app/jcl/CREASTMT.JCL:54`). It hardcodes byte positions against TRANSACT.VSAM.KSDS.\n\n**Copybook COSTM01** (`app/cpy/COSTM01.CPY:1`, 38 lines)\n- It is the transaction record for statements, with TRNX-CARD-NUM moved to the front (`app/cpy/COSTM01.CPY:22`).\n- It declares 16 items, including TRNX-KEY, TRNX-ID, TRNX-CARD-NUM, TRNX-AMT, TRNX-RECORD and the merchant fields. These are declared in `app/cpy/COSTM01.CPY`, though I don't have individual line numbers for each.\n- It lays out records in TRXFL.VSAM.KSDS, and CBSTM03A includes it (both from the dependency facts for `app/cpy/COSTM01.CPY:1`).\n\nTwo things to note. The step reads TRANSACT.VSAM.KSDS but COSTM01 describes TRXFL.VSAM.KSDS, and the step writes TRXFL.SEQ. I haven't confirmed how those datasets relate, or whether the byte positions 263 and 279 match the COSTM01 layout, since the card number was moved to the front. That's the first thing I'd check in the source.",
+   "candidates": 3,
+   "without_checks_replaces": {
+    "Step:CREASTMT.STEP010.purpose": {
+     "was": "Creates a copy of the TRANSACT file keyed by card number and transaction id",
+     "becomes": "The step creates a copy of the TRANSACT file keyed by card number and transaction id."
+    },
+    "Step:CREASTMT.STEP010.change_risk": {
+     "was": "SORT and OUTREC name bytes 263 and 279, so moved fields break it",
+     "becomes": "The step hardcodes byte positions 263 and 279 in its SORT and OUTREC, so moving fields in the record breaks it."
+    },
+    "Copybook:COSTM01.purpose": {
+     "was": "Transaction record for statements, with TRNX-CARD-NUM moved to the front",
+     "becomes": "COSTM01 is the transaction record copybook for statements."
+    }
+   },
+   "refused": [
+    {
+     "check": "echo",
+     "slot": "Step:CREASTMT.STEP010.purpose",
+     "value": "The step creates a copy of the TRANSACT file keyed by card number and transaction id."
+    },
+    {
+     "check": "echo",
+     "slot": "Copybook:COSTM01.purpose",
+     "value": "COSTM01 is the transaction record copybook for statements."
+    }
+   ],
+   "kept": [
+    {
+     "subject": "Step:CREASTMT.STEP010",
+     "attribute": "change_risk",
+     "value": "The step hardcodes byte positions 263 and 279 in its SORT and OUTREC, so moving fields in the record breaks it.",
+     "file": "app/jcl/CREASTMT.JCL",
+     "line": 54,
+     "quote": "OUTREC FIELDS=(1:263,16,17:1,262,279:279,50)"
+    }
+   ],
+   "extraction_cost_usd": 0.0007775
+  }
+ ]
+}

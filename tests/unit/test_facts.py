@@ -53,6 +53,20 @@ def test_restating_the_briefing_is_refused(checker: Checker, value: str) -> None
     assert refused(checker, fact(value=value, attribute="purpose")) == "echo"
 
 
+def test_a_restatement_that_merges_several_lines_is_refused(checker: Checker) -> None:
+    briefing = """Step CREASTMT.STEP010 (app/jcl/CREASTMT.JCL:44):
+- hardcodes byte positions in: TRANSACT.VSAM.KSDS
+- reads: TRANSACT.VSAM.KSDS
+Recorded by earlier turns:
+- CREASTMT.STEP010 change risk: SORT and OUTREC name bytes 263 and 279, so moved fields break it
+"""
+    merged = (
+        "The step hardcodes byte positions in TRANSACT.VSAM.KSDS, so moving any fields breaks it"
+    )
+    assert refused(checker, fact(value=merged), briefing) == "echo"
+    assert refused(checker, fact(), briefing) == ""
+
+
 def test_the_same_words_pass_when_the_briefing_did_not_supply_them(checker: Checker) -> None:
     assert refused(checker, fact(value="SORT FIELDS uses bytes 263-278"), briefing="") == ""
 

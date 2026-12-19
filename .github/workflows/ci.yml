@@ -1,0 +1,38 @@
+# ABOUTME: Lint, types and the full test suite against the same containers a reader starts.
+# ABOUTME: Tests marked live need a signed-in Claude Code and run on a developer's machine only.
+name: ci
+on:
+  push:
+    branches: [main, staging]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  FASTEMBED_CACHE_PATH: ${{ github.workspace }}/tmp/fastembed
+  TMPDIR: ${{ github.workspace }}/tmp
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - run: mkdir -p tmp
+      - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            tmp/fastembed
+            data/carddemo
+          key: inputs-${{ hashFiles('src/context_engine/corpus.py', 'src/context_engine/stores/tables.py') }}
+      - run: uv sync --locked --dev
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy
+      - run: uv run pytest -q tests/unit
+      - run: docker compose up -d --wait
+      - run: uv run context-engine load
+      - run: uv run context-engine check
+      - run: uv run pytest -q tests/integration tests/e2e -m "not live"

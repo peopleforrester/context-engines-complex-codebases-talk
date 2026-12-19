@@ -8,8 +8,10 @@ import sys
 
 from context_engine.corpus import ensure_corpus
 from context_engine.demo import TASKS, hook_settings, run_demo
+from context_engine.echo import run_echo
 from context_engine.engine import Engine
 from context_engine.extract import extract
+from context_engine.lanes import run_lanes
 from context_engine.measure import main as measure
 from context_engine.ontology import load_ontology
 from context_engine.stores.graph import GraphStore
@@ -80,11 +82,20 @@ def main() -> int:
     demo.add_argument("--model", default="sonnet")
     demo.add_argument("--task", choices=sorted(TASKS), default="short")
     demo.add_argument("--runs", type=int, default=3)
+    lanes = commands.add_parser("lanes", help="the same change split among sub-agents")
+    lanes.add_argument("--model", default="sonnet")
+    echo = commands.add_parser("echo", help="an agent restates its briefing; see what is saved")
+    echo.add_argument("--model", default="sonnet")
+    echo.add_argument("--runs", type=int, default=3)
     commands.add_parser("measure", help="score each store alone and the engine")
     args = parser.parse_args()
     if args.command == "settings":
         print(json.dumps(hook_settings(write=not args.read_only), indent=2))
         return 0
+    if args.command == "lanes":
+        return run_lanes(args.model)
+    if args.command == "echo":
+        return run_echo(args.model, args.runs)
     if args.command == "measure":
         return measure()
     if args.command == "demo":

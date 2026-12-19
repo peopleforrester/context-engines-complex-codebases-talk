@@ -153,11 +153,10 @@ def run_demo(model: str, task: str, runs: int, workers: int = 3) -> int:
                 continue
             path = RESULTS / f"{model}-{task}-{arm}-{number}.json"
             path.write_text(json.dumps(record, indent=1) + "\n")
-            missed = [c["name"] for c in record["dependents"] if not c["passed"]]
             print(
-                f"[{done}/{len(jobs)}] {arm} run {number}: {record['caught']}/{record['of']} "
-                f"dependents, {record['seconds']} s, ${record['cost_usd']:.2f}"
-                + (f"; missed {', '.join(missed)}" if missed else ""),
+                f"[{done}/{len(jobs)}] {arm} run {number}: fixed {record['caught']} of "
+                f"{record['of']} dependents, fixed or named {record['caught_or_named']}, "
+                f"{record['seconds']} s, ${record['cost_usd']:.3f}",
                 flush=True,
             )
     return int(failed > 0)

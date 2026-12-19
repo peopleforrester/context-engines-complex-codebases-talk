@@ -49,3 +49,20 @@ def test_relative_links_resolve() -> None:
         if not (path.parent / target).exists()
     ]
     assert not broken, broken
+
+
+def test_no_listed_private_term_appears() -> None:
+    """Terms that must stay out are listed in an untracked file, since a public list names them."""
+    listed = ROOT / ".private-terms"
+    if not listed.exists():
+        pytest.skip("no .private-terms file in this checkout")
+    terms = [t.strip() for t in listed.read_text().splitlines() if t.strip()]
+    pattern = re.compile(r"\b(" + "|".join(map(re.escape, terms)) + r")\b", re.I)
+    found = [
+        f"{path.relative_to(ROOT)}:{n}"
+        for path in tracked()
+        if path.suffix in TEXT_SUFFIXES and path != listed
+        for n, line in enumerate(path.read_text(errors="replace").splitlines(), 1)
+        if pattern.search(line)
+    ]
+    assert not found, found

@@ -153,9 +153,23 @@ class Checker:
 
     @staticmethod
     def _echo(fact: Fact, briefing: str) -> str:
-        """The briefing line this fact restates, or an empty string."""
+        """What this fact restates: one briefing line, or the lines about its subject together."""
         words = content_words(fact.value)
-        for line in briefing.splitlines():
-            if words and len(words & content_words(line)) / len(words) >= ECHO_SHARE:
-                return line
+        if not words:
+            return ""
+        about = _lines_about(fact.subject.split(":", 1)[-1], briefing)
+        for told in [*briefing.splitlines(), " ".join(about)]:
+            if len(words & content_words(told)) / len(words) >= ECHO_SHARE:
+                return told
         return ""
+
+
+def _lines_about(name: str, briefing: str) -> list[str]:
+    """Briefing lines that name an artifact, and every line under a heading that names it."""
+    out, inside = [], False
+    for line in briefing.splitlines():
+        if not line.startswith("- "):
+            inside = name in line
+        if inside or name in line:
+            out.append(line)
+    return out

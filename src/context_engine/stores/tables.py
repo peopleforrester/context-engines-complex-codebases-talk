@@ -100,10 +100,11 @@ class TableStore:
     def _embeddings(self, texts: list[str]) -> list[str]:
         """Embed the passages, reusing the saved vectors when the same texts were embedded before.
 
-        The first run takes minutes of CPU time; the file under data/ makes later loads fast.
+        The repository ships the vectors for the pinned commit under vectors/, as half-precision
+        floats. Changing the texts or the model computes them again, which takes minutes of CPU.
         """
         digest = hashlib.sha256("\x00".join([MODEL, *texts]).encode()).hexdigest()[:16]
-        saved = ROOT / "data" / "embeddings" / f"{digest}.npy"
+        saved = ROOT / "vectors" / f"{digest}.npy"
         if not saved.exists():
             rows, started = [], time.monotonic()
             for i, vector in enumerate(self.embedder.embed(texts, batch_size=32), 1):
@@ -117,7 +118,7 @@ class TableStore:
                         flush=True,
                     )
             saved.parent.mkdir(parents=True, exist_ok=True)
-            numpy.save(saved, numpy.asarray(rows, dtype=numpy.float32))
+            numpy.save(saved, numpy.asarray(rows, dtype=numpy.float16))
         return [_vector(v) for v in numpy.load(saved)]
 
     def load(self, extraction: Extraction, root: Path) -> dict[str, int]:

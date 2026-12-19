@@ -37,7 +37,8 @@ addopts = "--basetemp=tmp/pytest --strict-markers"
 tmp_path_retention_policy = "failed"
 markers = [
     "integration: needs the Neo4j and Postgres containers from compose.yaml",
-    "e2e: calls a live Claude model through the claude CLI and costs money",
+    "e2e: runs the installed command against the containers",
+    "live: calls Claude Code; needs a signed-in claude command",
 ]
 
 [tool.ruff]
