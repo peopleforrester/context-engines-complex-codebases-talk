@@ -16,3 +16,8 @@ This repository holds the engine, the demo and the materials the talk promises. 
 tracked in [issue #2](https://github.com/peopleforrester/context-engines-complex-codebases-talk/issues/2).
 
 The research is ready to read: [docs/research](docs/research/README.md).
+
+## Where things live
+
+This repository holds the engine, the demo and the talk materials. The proposal, the talk
+outline and event logistics are kept in separate planning repositories.
