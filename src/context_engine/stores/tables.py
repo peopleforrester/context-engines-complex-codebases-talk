@@ -9,11 +9,10 @@ from collections.abc import Iterator
 from functools import cached_property
 from pathlib import Path
 from types import TracebackType
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import numpy
 import psycopg
-from fastembed import TextEmbedding
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
@@ -21,6 +20,9 @@ from context_engine.config import query, settings
 from context_engine.corpus import ROOT
 from context_engine.extract.model import Extraction
 from context_engine.stores.graph import node_id
+
+if TYPE_CHECKING:
+    from fastembed import TextEmbedding
 
 MODEL = "BAAI/bge-small-en-v1.5"
 CHUNK_LINES = 25
@@ -85,6 +87,9 @@ class TableStore:
 
     @cached_property
     def embedder(self) -> TextEmbedding:
+        # Imported here because it takes longer to load than most briefings take to build.
+        from fastembed import TextEmbedding
+
         folder = os.environ.get("FASTEMBED_CACHE_PATH", str(Path.home() / ".cache" / "fastembed"))
         return TextEmbedding(MODEL, cache_dir=folder)
 

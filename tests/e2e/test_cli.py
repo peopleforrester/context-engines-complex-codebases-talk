@@ -32,7 +32,9 @@ def transcript(path: Path, *messages: tuple[str, str]) -> Path:
 
 def test_check_passes_every_part(loaded: None) -> None:
     done = run("check")
-    assert done.returncode == 0 and "FAIL" not in done.stdout and done.stderr == ""
+    # onnxruntime logs a warning about graphics cards on some virtual machines.
+    errors = [row for row in done.stderr.splitlines() if "onnxruntime:Default" not in row]
+    assert done.returncode == 0 and "FAIL" not in done.stdout and not errors
 
 
 def test_brief_prints_the_chain_and_its_route(loaded: None) -> None:
