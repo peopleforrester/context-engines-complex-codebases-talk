@@ -1,0 +1,57 @@
+[project]
+name = "context-engine"
+version = "0.1.0"
+description = "A context engine that briefs coding agents on a legacy codebase before every turn"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "Apache-2.0"
+dependencies = [
+    "fastembed==0.10.0",
+    "neo4j==6.4.1",
+    "psycopg[binary]==3.3.10",
+    "pyyaml==6.0.5",
+    "relate-db==1.7.0",
+]
+
+[project.scripts]
+context-engine = "context_engine.cli:main"
+
+[dependency-groups]
+dev = [
+    "mypy==2.5.0",
+    "pytest==9.2.0",
+    "ruff==0.17.8",
+    "types-pyyaml",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/context_engine"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--basetemp=tmp/pytest --strict-markers"
+tmp_path_retention_policy = "failed"
+markers = [
+    "integration: needs the Neo4j and Postgres containers from compose.yaml",
+    "e2e: calls a live Claude model through the claude CLI and costs money",
+]
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+
+[tool.mypy]
+packages = ["context_engine"]
+mypy_path = "src"
+strict = true
+
+[[tool.mypy.overrides]]
+module = ["relate", "relate.*", "fastembed"]
+ignore_missing_imports = true
