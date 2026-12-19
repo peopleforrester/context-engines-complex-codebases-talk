@@ -17,12 +17,14 @@ kinds:
 relations:
   HAS_FIELD: {from: [Copybook], to: [Field], meaning: "declares"}
   COPIES: {from: [Program], to: [Copybook], meaning: "includes"}
+  MOVES_TO: {from: [Field], to: [Field], meaning: "is moved into"}
   CALLS: {from: [Program], to: [Program], meaning: "calls"}
   TRANSFERS_TO: {from: [Program], to: [Program], meaning: "hands control to"}
   SHOWS: {from: [Program], to: [Mapset], meaning: "shows screen"}
   QUERIES: {from: [Program], to: [Table], meaning: "queries"}
   STARTS: {from: [Transaction], to: [Program], meaning: "starts"}
   HAS_STEP: {from: [Job, Procedure], to: [Step], meaning: "has step"}
+  SUBMITS: {from: [Program], to: [Job, Procedure], meaning: "submits"}
   RUNS: {from: [Step], to: [Program], meaning: "runs"}
   READS: {from: [Program, Step], to: [Dataset], meaning: "reads"}
   WRITES: {from: [Program, Step], to: [Dataset], meaning: "writes"}
@@ -30,7 +32,7 @@ relations:
   INDEXES: {from: [Dataset], to: [Dataset], meaning: "is an index over"}
   SHAPED_BY: {from: [Dataset], to: [Copybook], meaning: "holds records laid out by"}
   COPIED_TO: {from: [Dataset], to: [Dataset], meaning: "is copied to"}
-  HARDCODES: {from: [Step], to: [Dataset], meaning: "hardcodes byte positions in"}
+  HARDCODES: {from: [Step, Program], to: [Dataset], meaning: "hardcodes byte positions in"}
   RUNS_AFTER: {from: [Job], to: [Job], meaning: "runs after"}
 
 # What an agent may record about an artifact. One value per attribute: a later fact on the same

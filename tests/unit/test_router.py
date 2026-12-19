@@ -3,7 +3,7 @@
 import pytest
 
 from context_engine.extract import Extraction
-from context_engine.ontology import load_ontology, with_fields
+from context_engine.ontology import load_ontology
 from context_engine.router import Router
 from context_engine.stores.graph import node_id
 
@@ -12,7 +12,7 @@ TRANSACT = "Dataset:AWS.M2.CARDDEMO.TRANSACT.VSAM.KSDS"
 
 @pytest.fixture(scope="module")
 def router(extraction: Extraction) -> Router:
-    names = [(node_id(n.key), n.key.kind, n.key.name) for n in with_fields(extraction).nodes]
+    names = [(node_id(n.key), n.key.kind, n.key.name) for n in extraction.nodes]
     return Router(names, load_ontology())
 
 

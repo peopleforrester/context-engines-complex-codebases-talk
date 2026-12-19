@@ -1,4 +1,4 @@
--- What a layout change reaches: from a copybook to the byte positions written as numbers in jobs.
+-- What a layout change reaches: from a copybook to the byte positions written as numbers.
 -- copybook: the copybook. from_byte: first byte that changes; positions ending before it are safe.
 WITH RECURSIVE copies(dataset, datasets) AS (
     SELECT src, ARRAY[src] FROM edge
@@ -14,7 +14,7 @@ WITH RECURSIVE copies(dataset, datasets) AS (
     WHERE (h.props ->> 'start')::int + (h.props ->> 'length')::int > %(from_byte)s
     ORDER BY h.id, cardinality(c.datasets), c.datasets
 )
-SELECT split_part(f.src, ':', 2) AS step, f.file, f.line, f.props ->> 'text' AS text,
+SELECT split_part(f.src, ':', 1) AS holder_kind, split_part(f.src, ':', 2) AS holder, f.file, f.line, f.props ->> 'text' AS text,
        (f.props ->> 'start')::int AS start, (f.props ->> 'length')::int AS length,
        f.props ->> 'label' AS label,
        -- The chain names a program that writes the file when there is one.
@@ -26,4 +26,4 @@ SELECT split_part(f.src, ':', 2) AS step, f.file, f.line, f.props ->> 'text' AS 
              ORDER BY i) AS datasets,
        cardinality(f.datasets) + 2 AS level
 FROM found f
-ORDER BY level, file, line, start
+ORDER BY level, holder_kind DESC, file, line, start

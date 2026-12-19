@@ -1,5 +1,8 @@
 # ABOUTME: Extraction over real CardDemo sources, checked against facts read by hand in the code.
 # ABOUTME: Each expected edge names the artifact where a reader can confirm it.
+import re
+from pathlib import Path
+
 import pytest
 
 from context_engine.extract import Extraction
@@ -85,3 +88,62 @@ def test_names_reached_through_variables_are_real_artifacts(extraction: Extracti
 
 def test_unresolvable_dynamic_names_are_reported_not_guessed(extraction: Extraction) -> None:
     assert all({"program", "argument", "line"} <= set(row) for row in extraction.unresolved)
+
+
+def test_no_file_holding_a_shifted_position_is_missed(
+    carddemo: Path, extraction: Extraction
+) -> None:
+    """Compare the graph with a plain text sweep for the positions the demo change moves.
+
+    LISTCAT.txt is a printed catalog listing and CSLKPCDY holds telephone area codes.
+    """
+    unrelated = {"LISTCAT.txt", "CSLKPCDY.cpy"}
+    position = re.compile(r"\b(263|304|305)\b")
+    swept = {
+        (str(path.relative_to(carddemo)), number)
+        for folder in ("app", "samples")
+        for path in (carddemo / folder).rglob("*")
+        if path.is_file() and path.name not in unrelated and "data" not in path.parts[-3:]
+        for number, line in enumerate(path.read_text(errors="replace").splitlines(), 1)
+        if position.search(line[:72])
+    }
+    known = {(e.props["file"], e.props["line"]) for e in extraction.edges if e.type == "HARDCODES"}
+    # CBTRN03C writes the 304 as the length of the filler before the timestamp it declares next.
+    known = {(f, n - 1) if f.endswith("CBTRN03C.cbl") else (f, n) for f, n in known}
+    assert len(swept) >= 12
+    assert swept <= known, sorted(swept - known)
+
+
+def test_a_program_that_submits_inline_jcl_is_tied_to_the_procedure(
+    extraction: Extraction,
+) -> None:
+    assert ("CORPT00C", "TRANREPT") in edges(extraction, "SUBMITS")
+
+
+def test_moves_between_record_fields_are_followed(extraction: Extraction) -> None:
+    moves = edges(extraction, "MOVES_TO")
+    zip_field = "CVTRA05Y.TRAN-MERCHANT-ZIP"
+    assert (zip_field, "CVEXPORT.EXP-TRAN-MERCHANT-ZIP") in moves
+    assert (zip_field, "COTRN02.MZIPI") in moves
+    assert ("CVTRA06Y.DALYTRAN-MERCHANT-ZIP", zip_field) in moves
+
+
+def test_transactions_defined_inside_a_job_are_counted(extraction: Extraction) -> None:
+    names = {n.key.name for n in extraction.nodes if n.key.kind == "Transaction"}
+    assert len(names) == 30 and "CCDM" in names
+
+
+def test_schedule_links_carry_the_calendar_they_belong_to(extraction: Extraction) -> None:
+    links = {
+        (e.src.name, e.dst.name, e.props["schedule"], e.props["after_schedule"])
+        for e in extraction.edges
+        if e.type == "RUNS_AFTER"
+    }
+    daily, refresh = "DAILY-TransactionBackup", "WEEKLY-DisclosureGroupsRefresh"
+    assert ("TRANBKP", "CLOSEFIL", daily, daily) in links
+    assert {s for a, b, s, _ in links if (a, b) == ("OPENFIL", "WAITSTEP")} == {
+        daily,
+        refresh,
+        "MONTHLY-InterestCalculation",
+    }
+    assert ("CLOSEFIL", "MNTTRDB2", refresh, "WEEKLY-TransactionTypesDBRefresh") in links

@@ -5,11 +5,11 @@ from pathlib import Path
 import pytest
 
 from context_engine.extract import Edge, Extraction, Key, Node
-from context_engine.ontology import NARROW, OntologyError, load_ontology, with_fields
+from context_engine.ontology import NARROW, OntologyError, load_ontology
 
 
 def test_the_full_ontology_admits_everything_extracted(extraction: Extraction) -> None:
-    load_ontology().validate(with_fields(extraction))
+    load_ontology().validate(extraction)
 
 
 def test_an_edge_between_the_wrong_kinds_is_refused() -> None:
@@ -21,8 +21,8 @@ def test_an_edge_between_the_wrong_kinds_is_refused() -> None:
 
 def test_the_narrow_ontology_keeps_code_and_loses_data(extraction: Extraction) -> None:
     kept = load_ontology(NARROW).restrict(extraction)
-    assert {e.type for e in kept.edges} == {"COPIES", "CALLS"}
-    assert {n.key.kind for n in kept.nodes} == {"Program", "Copybook"}
+    assert {e.type for e in kept.edges} == {"COPIES", "CALLS", "HAS_FIELD"}
+    assert {n.key.kind for n in kept.nodes} == {"Program", "Copybook", "Field"}
 
 
 def test_undefined_kinds_in_the_file_are_refused(tmp_path: Path) -> None:

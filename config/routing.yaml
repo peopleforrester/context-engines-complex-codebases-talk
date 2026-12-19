@@ -23,7 +23,7 @@ rules:
             breaks, depend, depends, dependents, rely, relies, touch, safe, update, offset,
             offsets, position, positions]
     store: graph
-    queries: [layout_impact, reshaped_layouts, copybook_users]
+    queries: [layout_impact, reshaped_layouts, field_moves, copybook_users]
     why: "The dependents are several links away in files that never name the copybook."
 
   - name: program_change
@@ -95,5 +95,8 @@ rules:
     unless: [count, rank, unused, literal]
     store: vector
     queries: [search_meaning]
-    minimum_score: 0.0
+    # The best passage must reach this score, or the briefing stays empty. Six answerable
+    # calibration questions scored 0.662 or more; five of six unanswerable ones scored less
+    # (measure/questions.yaml, results/retrieval.json).
+    minimum_score: 0.66
     why: "The request describes behavior in words the code may not use."

@@ -91,6 +91,11 @@ class Engine:
         store = self.graph if self.chains == "graph" else self.tables
         return store.run(name, **params)
 
+    def aggregate(self, name: str, **params: Any) -> list[Row]:
+        """Run a count or ranking on SQL, or on the graph when only the graph may answer."""
+        store = self.tables if "sql" in self.allowed else self.graph
+        return store.run(name, **params)
+
     def brief(
         self, prompt: str, recent: Iterable[str] = (), budget_tokens: int | None = None
     ) -> Briefing:
@@ -101,6 +106,8 @@ class Engine:
         stores: list[str] = []
         for rule in route.rules:
             store = self.chains if rule.store == "graph" else rule.store
+            if store == "sql" and self.allowed == {"graph"}:
+                store = "graph"
             if store not in self.allowed:
                 continue
             found = [s for name in rule.queries for s in self._answer(name, rule, route) if s.lines]
@@ -116,6 +123,7 @@ class Engine:
         answers: dict[str, Callable[[Rule, Route], list[Section]]] = {
             "layout_impact": self._layout_impact,
             "reshaped_layouts": self._reshaped_layouts,
+            "field_moves": self._field_moves,
             "copybook_users": self._copybook_users,
             "program_impact": self._program_impact,
             "path_between": self._path_between,
@@ -187,24 +195,25 @@ class Engine:
     def _layout_impact(self, rule: Rule, route: Route) -> list[Section]:
         out = []
         for book, start, _ in self._changes(route):
-            lines = []
-            rows = self.chain("layout_impact", copybook=book, from_byte=start)
-            for row in rows:
+            includes = {r["file"] for r in self.chain("copybook_users", copybook=book)}
+            silent: list[str] = []
+            included: list[str] = []
+            for row in self.chain("layout_impact", copybook=book, from_byte=start):
                 end = row["start"] + row["length"] - 1
                 name = self._field_at(book, row)
-                via = [book, row["program"], *(short(d) for d in row["datasets"]), row["step"]]
-                lines.append(
-                    f"- {row['file']}:{row['line']} `{row['text']}` uses bytes "
-                    f"{row['start']}-{end}"
+                line = (
+                    f"- {row['file']}:{row['line']} `{row['text']}` uses bytes {row['start']}-{end}"
                     + (f", today {name}" if name else "")
-                    + f". Level {row['level']}: "
-                    + " > ".join(filter(None, via))
                 )
-            title = (
-                f"Byte positions written as numbers that a change to {book} from byte {start} "
-                f"on can shift. None of these files names {book}:"
-            )
-            out.append(Section(title, lines))
+                if row["file"] in includes:
+                    included.append(line)
+                    continue
+                via = [book, row["program"], *map(short, row["datasets"]), row["holder"]]
+                chain = " > ".join(filter(None, via))
+                silent.append(f"{line}. Level {row['level']}: {chain}")
+            what = f"Byte positions written as numbers, from byte {start} of {book} on"
+            out.append(Section(f"{what}, in files that never name {book}:", silent))
+            out.append(Section(f"{what}, in programs that include it:", included))
         return out
 
     def _reshaped_layouts(self, rule: Rule, route: Route) -> list[Section]:
@@ -217,6 +226,19 @@ class Engine:
                     f"which {row['step']} builds from {book} records"
                 )
         return [Section("Second layouts that must keep matching a sort's output:", lines)]
+
+    def _field_moves(self, rule: Rule, route: Route) -> list[Section]:
+        out = []
+        for book, _, entity in self._changes(route):
+            if entity.kind != "Field":
+                continue
+            lines = [
+                f"- {r['target']}, {r['length']} bytes ({r['program']}, {r['file']}:{r['line']})"
+                for r in self.chain("field_moves", copybook=book, field=entity.name)
+            ]
+            name = entity.name.split(".")[-1]
+            out.append(Section(f"Fields {name} is moved into; a shorter one cuts it off:", lines))
+        return out
 
     def _copybook_users(self, rule: Rule, route: Route) -> list[Section]:
         out = []
@@ -261,7 +283,7 @@ class Engine:
         for entity in (e for e in route.entities if e.kind == "Job"):
             rows = self.chain("job_order", job=entity.name)
             rows.sort(key=lambda r: (r["side"] == "after", r["level"], r["job"]))
-            lines = [f"- {r['level']} {r['side']}: {r['job']}" for r in rows]
+            lines = [f"- {r['level']} {r['side']}: {r['job']} ({r['schedule']})" for r in rows]
             out.append(Section(f"Jobs scheduled around {entity.name}, in links:", lines))
         return out
 
@@ -312,7 +334,7 @@ class Engine:
     def _count(self, rule: Rule, route: Route) -> list[Section]:
         lines = []
         for kind in route.kinds[:1]:
-            row = self.tables.run("count_by_kind", kind=kind)[0]
+            row = self.aggregate("count_by_kind", kind=kind)[0]
             size = f", {row['lines']} lines" if row["lines"] else ""
             lines.append(f"- {row['total']} {kind.lower()} artifacts in the repository{size}")
         return [Section("Counted from the tables:", lines)]
@@ -324,10 +346,10 @@ class Engine:
         kind = route.kinds[0]
         relation = self._relation_into(kind, route.kinds[1:])
         if relation:
-            rows = self.tables.run("rank_by_links", relation=relation, kind=kind, limit=5)
+            rows = self.aggregate("rank_by_links", relation=relation, kind=kind, limit=5)
             title = f"{kind} artifacts by number of incoming '{self._meaning_of(relation)}' links:"
         else:
-            rows = self.tables.run("rank_by_size", kind=kind, limit=5)
+            rows = self.aggregate("rank_by_size", kind=kind, limit=5)
             title = f"{kind} artifacts ranked by lines of source:"
         return [Section(title, [f"- {short(r['name'])}: {r['total']}" for r in rows])]
 
@@ -338,7 +360,7 @@ class Engine:
         relation = self._relation_into(kind, route.kinds[1:] or ["Program"])
         if not relation:
             return []
-        rows = self.tables.run("unused", kind=kind, relation=relation)
+        rows = self.aggregate("unused", kind=kind, relation=relation)
         title = f"{kind} artifacts that no {self._meaning_of(relation)} link reaches:"
         return [Section(title, [f"- {r['name']} ({r['file']})" for r in rows])]
 
@@ -361,8 +383,10 @@ class Engine:
         return out
 
     def _meaning(self, rule: Rule, route: Route) -> list[Section]:
-        rows = self.tables.search_meaning(route.text, 6)
-        return [Section("Passages closest in meaning:", passages(rows, rule.minimum_score))]
+        rows = self.tables.search_meaning(route.text, 12)
+        if not rows or rows[0]["score"] < rule.minimum_score:
+            return []
+        return [Section("Passages closest in meaning:", passages(rows))]
 
     def _recorded(self, entities: list[Entity]) -> list[Section]:
         """Current facts earlier turns recorded on the artifacts in the request."""
@@ -375,13 +399,9 @@ class Engine:
         return [Section("Recorded by earlier turns and checked against the source:", lines)]
 
 
-def passages(rows: list[Row], minimum: float = 0.0) -> list[str]:
+def passages(rows: list[Row]) -> list[str]:
     """Search results as briefing lines, each with its file and line range."""
-    return [
-        f"- {r['file']}:{r['line']}-{r['last_line']}\n{squeeze(r['text'])}"
-        for r in rows
-        if r["score"] >= minimum
-    ]
+    return [f"- {r['file']}:{r['line']}-{r['last_line']}\n{squeeze(r['text'])}" for r in rows]
 
 
 def squeeze(text: str) -> str:

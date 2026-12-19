@@ -41,7 +41,7 @@ def test_every_briefing_fits_its_budget(engine: Engine) -> None:
     for text in (
         CHANGE,
         "Tell me about COACTUPC",
-        "How is interest worked out?",
+        "Where are credit card numbers validated?",
         "Who uses the TRANSACT file?",
     ):
         briefing = engine.brief(text)

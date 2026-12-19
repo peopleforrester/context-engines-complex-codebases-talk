@@ -9,7 +9,7 @@ from typing import Any
 import yaml
 
 from context_engine.corpus import ROOT
-from context_engine.extract.model import Edge, Extraction, Key, Node
+from context_engine.extract.model import Edge, Extraction
 
 FULL = ROOT / "config" / "ontology.yaml"
 NARROW = ROOT / "config" / "ontology-narrow.yaml"
@@ -81,30 +81,3 @@ def load_ontology(path: Path = FULL) -> Ontology:
         if unknown := named - set(kinds):
             raise OntologyError(f"{path.name}: {name} uses undefined kinds {sorted(unknown)}")
     return Ontology(kinds, relations, attributes)
-
-
-def with_fields(extraction: Extraction) -> Extraction:
-    """Add a Field node and a HAS_FIELD edge for every named item in a copybook record."""
-    nodes, edges = list(extraction.nodes), list(extraction.edges)
-    paths = {n.key.name: n.props.get("path", "") for n in nodes if n.key.kind == "Copybook"}
-    seen: set[Key] = set()
-    for book, fields in extraction.fields.items():
-        for f in fields:
-            key = Key("Field", f"{book}.{f.name}")
-            if f.name == "FILLER" or key in seen:
-                continue
-            seen.add(key)
-            props = {
-                "start": f.start,
-                "length": f.length,
-                "line": f.line,
-                "record": f.record,
-                "picture": f.picture,
-                "path": paths[book],
-                "field": f.name,
-            }
-            nodes.append(Node(key, props))
-            edges.append(
-                Edge(Key("Copybook", book), "HAS_FIELD", key, {"file": paths[book], "line": f.line})
-            )
-    return Extraction(nodes, edges, extraction.fields, extraction.unresolved)

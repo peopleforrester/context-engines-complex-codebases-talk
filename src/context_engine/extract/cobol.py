@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
+from context_engine.extract.layout import parse_layout
 from context_engine.extract.source import code_lines, statements
 
 NAME = r"[A-Z0-9][\w-]*"
@@ -72,6 +73,31 @@ def _moves(text: str) -> list[tuple[str, str]]:
         rf"\bMOVE\s+('[^']*'|{NAME})\s+TO\s+((?:{NAME}\s*(?:\([^)]*\))?\s*)+)", body, re.I
     )
     return [(src, target.upper()) for src, targets in pairs for target in re.findall(NAME, targets)]
+
+
+def field_moves(text: str) -> list[tuple[str, str, int]]:
+    """Every MOVE from one data item to another, as (source, target, line)."""
+    out = []
+    for line, statement in statements(text):
+        for match in re.finditer(
+            rf"\bMOVE\s+({NAME})(?:\s+OF\s+{NAME})?\s+TO\s+({NAME})", statement, re.I
+        ):
+            out.append((match.group(1).upper(), match.group(2).upper(), line, match.start()))
+    located = []
+    rows = text.splitlines()
+    for source, target, line, _ in out:
+        wanted = re.compile(rf"\bMOVE\s+{re.escape(source)}\b", re.I)
+        at = next(
+            (
+                n
+                for n in range(line, min(line + 200, len(rows)) + 1)
+                if wanted.search(rows[n - 1][7:72])
+                and re.search(rf"\b{re.escape(target)}\b", " ".join(rows[n - 1 : n + 1]), re.I)
+            ),
+            line,
+        )
+        located.append((source, target, at))
+    return located
 
 
 def resolve(name: str, text: str, known: dict[str, set[str]], depth: int = 0) -> set[str]:
@@ -207,6 +233,49 @@ def _programs(
                 literals = re.findall(r"'([A-Z][A-Z0-9]{7})'", source)
                 return {v.upper() for v in literals}
     return {v.upper() for v in resolve(base, text, known) if re.fullmatch(r"[A-Z][A-Z0-9]{3,7}", v)}
+
+
+def embedded_jcl(text: str) -> list[tuple[int, str]]:
+    """JCL a program carries in literals to submit a job itself, as (source line, card)."""
+    cards = []
+    for line, code in code_lines(text):
+        card = re.fullmatch(r"\s*(\"[^\"]*\"|'[^']*')\.?", code)
+        if card:
+            cards.append((line, card.group(1)[1:-1]))
+    jcl = [i for i, (_, card) in enumerate(cards) if card.startswith(("//", "/*"))]
+    if not any(re.match(r"//\S*\s+EXEC\b", cards[i][1]) for i in jcl):
+        return []
+    return cards[jcl[0] : jcl[-1] + 1]
+
+
+def record_boundaries(text: str) -> dict[str, list[tuple[int, int, int, str]]]:
+    """Field positions a program declares by hand inside its FD records, by DD name.
+
+    Only fields between the first and the last are positions into the middle of the record; the
+    last one is usually the remainder. Each is (start, length, line, declaration).
+    """
+    rows = text.splitlines()
+    out: dict[str, list[tuple[int, int, int, str]]] = {}
+    dd_of, current, sources = {}, "", {}
+    for line, statement in statements(text):
+        select = re.search(rf"\bSELECT\s+({NAME})\s+ASSIGN\s+(?:TO\s+)?({NAME})", statement, re.I)
+        if select:
+            dd_of[select.group(1).upper()] = select.group(2).upper().split("-")[-1]
+        fd = re.match(rf"(?:FD|SD)\s+({NAME})", statement, re.I)
+        if fd:
+            current = fd.group(1).upper()
+        if re.match(r"(WORKING-STORAGE|LINKAGE|PROCEDURE)\b", statement, re.I):
+            break
+        if current:
+            sources[line] = current
+    end = max(sources, default=0)
+    for item in parse_layout("\n".join(rows[:end])):
+        owner = dd_of.get(sources.get(item.line, ""), "")
+        if owner and item.level > 1 and item.start > 1 and item.picture:
+            out.setdefault(owner, []).append(
+                (item.start, item.length, item.line, " ".join(rows[item.line - 1][7:72].split()))
+            )
+    return {dd: found[:-1] for dd, found in out.items() if len(found) > 1}
 
 
 def _batch_files(text: str) -> dict[str, FileUse]:

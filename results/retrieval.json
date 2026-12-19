@@ -1,0 +1,503 @@
+{
+ "at": "2026-12-19T03:14:12+00:00",
+ "carddemo": "59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e",
+ "questions": 40,
+ "calibration": {
+  "answerable": [
+   0.662,
+   0.69,
+   0.704,
+   0.709,
+   0.719,
+   0.74
+  ],
+  "unanswerable": [
+   0.605,
+   0.64,
+   0.647,
+   0.649,
+   0.654,
+   0.701
+  ]
+ },
+ "stores": {
+  "graph alone": {
+   "chain": 0.88,
+   "lookup": 0.62,
+   "meaning": 0.0,
+   "aggregate": 1.0,
+   "unanswerable": 1.0,
+   "all": 0.7,
+   "mean_tokens": 119,
+   "median_ms": 5,
+   "missing": {
+    "chain-8": [
+     "CREASTMT",
+     "TRANBKP",
+     "TRANREPT",
+     "INTCALC",
+     "PRTCATBL"
+    ],
+    "lookup-3": [
+     "CBTRN02C"
+    ],
+    "lookup-4": [
+     "CBTRN02C"
+    ],
+    "lookup-8": [
+     "CORPT00C",
+     "TRANREPT"
+    ],
+    "meaning-1": [
+     "CBACT04C"
+    ],
+    "meaning-2": [
+     "CBTRN02C|COPAUA0C"
+    ],
+    "meaning-3": [
+     "COBIL00C"
+    ],
+    "meaning-4": [
+     "CSLKPCDY|COACTUPC"
+    ],
+    "meaning-5": [
+     "CBSTM03A"
+    ],
+    "meaning-6": [
+     "COSGN00C"
+    ],
+    "meaning-7": [
+     "COPAUS1C|COPAUS2C"
+    ],
+    "meaning-8": [
+     "COBSWAIT|WAITSTEP"
+    ]
+   },
+   "answered_the_unanswerable": []
+  },
+  "SQL alone": {
+   "chain": 0.88,
+   "lookup": 0.62,
+   "meaning": 0.0,
+   "aggregate": 1.0,
+   "unanswerable": 1.0,
+   "all": 0.7,
+   "mean_tokens": 119,
+   "median_ms": 2,
+   "missing": {
+    "chain-8": [
+     "CREASTMT",
+     "TRANBKP",
+     "TRANREPT",
+     "INTCALC",
+     "PRTCATBL"
+    ],
+    "lookup-3": [
+     "CBTRN02C"
+    ],
+    "lookup-4": [
+     "CBTRN02C"
+    ],
+    "lookup-8": [
+     "CORPT00C",
+     "TRANREPT"
+    ],
+    "meaning-1": [
+     "CBACT04C"
+    ],
+    "meaning-2": [
+     "CBTRN02C|COPAUA0C"
+    ],
+    "meaning-3": [
+     "COBIL00C"
+    ],
+    "meaning-4": [
+     "CSLKPCDY|COACTUPC"
+    ],
+    "meaning-5": [
+     "CBSTM03A"
+    ],
+    "meaning-6": [
+     "COSGN00C"
+    ],
+    "meaning-7": [
+     "COPAUS1C|COPAUS2C"
+    ],
+    "meaning-8": [
+     "COBSWAIT|WAITSTEP"
+    ]
+   },
+   "answered_the_unanswerable": []
+  },
+  "search alone": {
+   "chain": 0.66,
+   "lookup": 0.62,
+   "meaning": 0.5,
+   "aggregate": 0.28,
+   "unanswerable": 0.0,
+   "all": 0.41,
+   "mean_tokens": 1337,
+   "median_ms": 26,
+   "missing": {
+    "chain-1": [
+     "CREASTMT",
+     "TRANFILE",
+     "TRANIDX",
+     "TRANREPT.jcl",
+     "TRANREPT.prc",
+     "SORTTEST",
+     "COSTM01"
+    ],
+    "chain-2": [
+     "CREASTMT"
+    ],
+    "chain-3": [
+     "CR00",
+     "CT02"
+    ],
+    "chain-4": [
+     "MNTTRDB2"
+    ],
+    "chain-5": [
+     "COMBTRAN"
+    ],
+    "chain-8": [
+     "PRTCATBL"
+    ],
+    "lookup-2": [
+     "CVTRA01Y",
+     "CVACT03Y",
+     "CVTRA02Y",
+     "CVACT01Y",
+     "CVTRA05Y"
+    ],
+    "lookup-5": [
+     "CBTRN02C",
+     "COTRN02C",
+     "COBIL00C"
+    ],
+    "lookup-7": [
+     "TRANSACTION_TYPE"
+    ],
+    "meaning-2": [
+     "CBTRN02C|COPAUA0C"
+    ],
+    "meaning-6": [
+     "COSGN00C"
+    ],
+    "meaning-7": [
+     "COPAUS1C|COPAUS2C"
+    ],
+    "meaning-8": [
+     "COBSWAIT|WAITSTEP"
+    ],
+    "aggregate-2": [
+     "21"
+    ],
+    "aggregate-3": [
+     "55"
+    ],
+    "aggregate-4": [
+     "30"
+    ],
+    "aggregate-6": [
+     "COTTL01Y",
+     "CSDAT01Y",
+     "CSMSG01Y"
+    ],
+    "aggregate-7": [
+     "UNUSED1Y"
+    ],
+    "aggregate-8": [
+     "CBADMCDJ"
+    ]
+   },
+   "answered_the_unanswerable": [
+    "unanswerable-1",
+    "unanswerable-2",
+    "unanswerable-3",
+    "unanswerable-4",
+    "unanswerable-5",
+    "unanswerable-6",
+    "unanswerable-7",
+    "unanswerable-8"
+   ]
+  },
+  "vectors alone": {
+   "chain": 0.27,
+   "lookup": 0.36,
+   "meaning": 1.0,
+   "aggregate": 0.09,
+   "unanswerable": 0.12,
+   "all": 0.37,
+   "mean_tokens": 1308,
+   "median_ms": 27,
+   "missing": {
+    "chain-1": [
+     "CREASTMT",
+     "TRANFILE",
+     "TRANIDX",
+     "TRANREPT.jcl",
+     "TRANREPT.prc",
+     "CORPT00C",
+     "SORTTEST",
+     "CBTRN03C",
+     "COSTM01",
+     "CVEXPORT"
+    ],
+    "chain-2": [
+     "CREASTMT"
+    ],
+    "chain-3": [
+     "CORPT00C",
+     "COTRN02C",
+     "CR00",
+     "CT02"
+    ],
+    "chain-4": [
+     "MNTTRDB2"
+    ],
+    "chain-5": [
+     "COMBTRAN"
+    ],
+    "chain-6": [
+     "TRANSACT.VSAM.KSDS|CBSTM03A"
+    ],
+    "chain-7": [
+     "PRTCATBL",
+     "CBACT04C"
+    ],
+    "chain-8": [
+     "CREASTMT",
+     "TRANBKP",
+     "TRANREPT",
+     "INTCALC",
+     "PRTCATBL"
+    ],
+    "lookup-2": [
+     "CVTRA01Y",
+     "CVTRA02Y",
+     "CVTRA05Y"
+    ],
+    "lookup-4": [
+     "CBTRN02C"
+    ],
+    "lookup-5": [
+     "CBTRN02C",
+     "COTRN02C",
+     "COBIL00C"
+    ],
+    "lookup-6": [
+     "263"
+    ],
+    "lookup-7": [
+     "TRANSACTION_TYPE"
+    ],
+    "lookup-8": [
+     "TRANREPT"
+    ],
+    "aggregate-1": [
+     "44"
+    ],
+    "aggregate-2": [
+     "21"
+    ],
+    "aggregate-3": [
+     "55"
+    ],
+    "aggregate-4": [
+     "30"
+    ],
+    "aggregate-5": [
+     "COACTUPC"
+    ],
+    "aggregate-6": [
+     "COCOM01Y"
+    ],
+    "aggregate-7": [
+     "UNUSED1Y"
+    ],
+    "aggregate-8": [
+     "CBADMCDJ"
+    ]
+   },
+   "answered_the_unanswerable": [
+    "unanswerable-1",
+    "unanswerable-2",
+    "unanswerable-3",
+    "unanswerable-4",
+    "unanswerable-5",
+    "unanswerable-6",
+    "unanswerable-7"
+   ]
+  },
+  "engine": {
+   "chain": 0.88,
+   "lookup": 1.0,
+   "meaning": 0.62,
+   "aggregate": 1.0,
+   "unanswerable": 0.5,
+   "all": 0.8,
+   "mean_tokens": 472,
+   "median_ms": 19,
+   "missing": {
+    "chain-8": [
+     "CREASTMT",
+     "TRANBKP",
+     "TRANREPT",
+     "INTCALC",
+     "PRTCATBL"
+    ],
+    "meaning-1": [
+     "CBACT04C"
+    ],
+    "meaning-2": [
+     "CBTRN02C|COPAUA0C"
+    ],
+    "meaning-3": [
+     "COBIL00C"
+    ]
+   },
+   "answered_the_unanswerable": [
+    "unanswerable-3",
+    "unanswerable-5",
+    "unanswerable-6",
+    "unanswerable-7"
+   ]
+  }
+ },
+ "ontology": {
+  "full ontology": {
+   "chain": 0.88,
+   "lookup": 0.62,
+   "all": 0.75,
+   "mean_tokens": 259,
+   "median_ms": 16,
+   "missing": {
+    "chain-8": [
+     "CREASTMT",
+     "TRANBKP",
+     "TRANREPT",
+     "INTCALC",
+     "PRTCATBL"
+    ],
+    "lookup-3": [
+     "CBTRN02C"
+    ],
+    "lookup-4": [
+     "CBTRN02C"
+    ],
+    "lookup-8": [
+     "CORPT00C",
+     "TRANREPT"
+    ]
+   },
+   "answered_the_unanswerable": []
+  },
+  "no ontology": {
+   "chain": 0.86,
+   "lookup": 0.56,
+   "all": 0.71,
+   "mean_tokens": 1217,
+   "median_ms": 24,
+   "missing": {
+    "chain-1": [
+     "TRANIDX",
+     "TRANREPT.jcl",
+     "TRANREPT.prc",
+     "SORTTEST",
+     "COSTM01"
+    ],
+    "chain-8": [
+     "TRANBKP",
+     "TRANREPT",
+     "INTCALC"
+    ],
+    "lookup-3": [
+     "CBTRN02C"
+    ],
+    "lookup-4": [
+     "CBTRN02C"
+    ],
+    "lookup-6": [
+     "263"
+    ],
+    "lookup-8": [
+     "CORPT00C"
+    ]
+   },
+   "answered_the_unanswerable": []
+  },
+  "narrow ontology": {
+   "chain": 0.21,
+   "lookup": 0.25,
+   "all": 0.23,
+   "mean_tokens": 71,
+   "median_ms": 7,
+   "missing": {
+    "chain-1": [
+     "CREASTMT",
+     "TRANFILE",
+     "TRANIDX",
+     "TRANREPT.jcl",
+     "TRANREPT.prc",
+     "SORTTEST",
+     "COSTM01",
+     "CVEXPORT"
+    ],
+    "chain-2": [
+     "CREASTMT"
+    ],
+    "chain-3": [
+     "CR00",
+     "CT02"
+    ],
+    "chain-4": [
+     "CLOSEFIL",
+     "MNTTRDB2"
+    ],
+    "chain-5": [
+     "COMBTRAN",
+     "WAITSTEP",
+     "OPENFIL"
+    ],
+    "chain-6": [
+     "TRANSACT.VSAM.KSDS|CBSTM03A"
+    ],
+    "chain-7": [
+     "PRTCATBL",
+     "TCATBALF"
+    ],
+    "chain-8": [
+     "CREASTMT",
+     "TRANBKP",
+     "TRANREPT",
+     "INTCALC",
+     "PRTCATBL"
+    ],
+    "lookup-1": [
+     "COACTUPC"
+    ],
+    "lookup-3": [
+     "CBTRN02C"
+    ],
+    "lookup-4": [
+     "CBTRN02C"
+    ],
+    "lookup-5": [
+     "CBTRN02C",
+     "COTRN02C",
+     "COBIL00C"
+    ],
+    "lookup-7": [
+     "TRANSACTION_TYPE"
+    ],
+    "lookup-8": [
+     "CORPT00C",
+     "TRANREPT"
+    ]
+   },
+   "answered_the_unanswerable": []
+  }
+ }
+}

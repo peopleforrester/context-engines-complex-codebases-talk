@@ -32,6 +32,9 @@ def test_layout_impact_reaches_jobs_that_never_name_the_copybook(
         ("TRANREPT.jcl", 42, 4),
         ("TRANREPT.prc", 39, 4),
         ("TRANREPT.prc", 40, 4),
+        ("CORPT00C.cbl", 100, 4),
+        ("SORTTEST.jcl", 23, 4),
+        ("CBTRN03C.cbl", 64, 3),
     } <= found
     assert not any(r["file"].endswith("COMBTRAN.jcl") for r in rows), (
         "TRAN-ID sits before the change"
@@ -49,12 +52,19 @@ TWINS: list[tuple[str, dict[str, Any]]] = [
     ("layout_impact", {"copybook": "CVTRA05Y", "from_byte": 253}),
     ("layout_impact", {"copybook": "CVACT01Y", "from_byte": 1}),
     ("reshaped_layouts", {"copybook": "CVTRA05Y"}),
+    ("field_moves", {"copybook": "CVTRA05Y", "field": "CVTRA05Y.TRAN-MERCHANT-ZIP"}),
     ("copybook_users", {"copybook": "CVTRA05Y"}),
     ("program_impact", {"program": "CBSTM03B"}),
     ("program_impact", {"program": "CSUTLDTC"}),
     ("program_impact", {"program": "COTRN01C"}),
     ("dataset_use", {"dataset": TRANSACT}),
+    ("count_by_kind", {"kind": "Job"}),
+    ("rank_by_links", {"kind": "Copybook", "relation": "COPIES", "limit": 8}),
+    ("rank_by_size", {"kind": "Program", "limit": 5}),
+    ("unused", {"kind": "Copybook", "relation": "COPIES"}),
     ("job_order", {"job": "TRANBKP"}),
+    ("job_order", {"job": "DISCGRP"}),
+    ("job_order", {"job": "CLOSEFIL"}),
 ]
 
 

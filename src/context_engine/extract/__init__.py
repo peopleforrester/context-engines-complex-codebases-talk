@@ -8,7 +8,14 @@ from pathlib import Path
 from typing import Any
 
 from context_engine.extract import jcl
-from context_engine.extract.cobol import FileUse, Program, parse_program
+from context_engine.extract.cobol import (
+    FileUse,
+    Program,
+    embedded_jcl,
+    field_moves,
+    parse_program,
+    record_boundaries,
+)
 from context_engine.extract.layout import Field, parse_layout
 from context_engine.extract.model import Edge, Extraction, Key, Node
 
@@ -28,7 +35,8 @@ class _Builder:
     def files(self, *suffixes: str) -> list[Path]:
         return sorted(
             p
-            for p in (self.root / "app").rglob("*")
+            for folder in ("app", "samples")
+            for p in (self.root / folder).rglob("*")
             if p.is_file() and p.suffix.lower() in suffixes
         )
 
@@ -39,7 +47,8 @@ class _Builder:
         return key
 
     def edge(self, src: Key, kind: str, dst: Key, path: Path, line: int, **props: Any) -> None:
-        identity = (src, kind, dst, props.get("start"), props.get("length"), props.get("step"))
+        apart = ("start", "length", "step", "program", "schedule")
+        identity = (src, kind, dst, *(props.get(name) for name in apart))
         if identity not in self.edges:
             self.edges[identity] = Edge(
                 src, kind, dst, {"file": self.relative(path), "line": line, **props}
@@ -65,8 +74,10 @@ def extract(root: Path) -> Extraction:
     b = _Builder(root)
     copybooks = _copybooks(b)
     programs = _programs(b, copybooks)
+    _moves(b, programs)
     cics = _cics(b)
     _steps(b, programs)
+    _embedded_jobs(b, programs)
     _online_files(b, programs, cics)
     _tables(b)
     _schedule(b)
@@ -93,7 +104,33 @@ def _copybooks(b: _Builder) -> dict[str, str]:
             records=[f.name for f in records],
             record_length=max((f.length for f in records), default=0),
         )
+        for f in layout:
+            if f.name != "FILLER" and Key("Field", f"{name}.{f.name}") not in b.nodes:
+                key = b.node(
+                    "Field",
+                    f"{name}.{f.name}",
+                    path=b.relative(path),
+                    line=f.line,
+                    start=f.start,
+                    length=f.length,
+                    record=f.record,
+                    picture=f.picture,
+                )
+                b.edge(Key("Copybook", name), "HAS_FIELD", key, path, f.line)
     return texts
+
+
+def _moves(b: _Builder, programs: dict[str, tuple[Path, Program]]) -> None:
+    """Values moved between fields of two copybook records, when each name has one owner."""
+    for path, program in programs.values():
+        owners: dict[str, list[Key]] = {}
+        for book in {link.target for link in program.links if link.kind == "COPIES"}:
+            for f in b.fields.get(book, []):
+                owners.setdefault(f.name, []).append(Key("Field", f"{book}.{f.name}"))
+        for source, target, line in field_moves(_read(path)):
+            src, dst = owners.get(source, []), owners.get(target, [])
+            if len(set(src)) == 1 and len(set(dst)) == 1 and src[0] != dst[0]:
+                b.edge(src[0], "MOVES_TO", dst[0], path, line, program=program.name)
 
 
 def _programs(b: _Builder, copybooks: dict[str, str]) -> dict[str, tuple[Path, Program]]:
@@ -148,7 +185,7 @@ def _programs(b: _Builder, copybooks: dict[str, str]) -> dict[str, tuple[Path, P
 
 def _cics(b: _Builder) -> dict[str, tuple[str, Path, int]]:
     files: dict[str, tuple[str, Path, int]] = {}
-    for path in b.files(".csd"):
+    for path in b.files(".csd", ".jcl"):
         text = _read(path)
         for match in re.finditer(
             r"DEFINE\s+(TRANSACTION|FILE)\s*\(\s*(\w+)\s*\)(.*?)(?=\bDEFINE\s|\Z)", text, re.S
@@ -270,13 +307,57 @@ def _bind_files(
         pending += [link.target for link in parsed.links if link.kind == "CALLS"]
         for use in parsed.batch_files.values():
             dd = step.dd(use.name)
+            boundaries = record_boundaries(_read(source)).get(use.name, [])
             for dsn in dd.datasets if dd else []:
                 dataset = b.node("Dataset", dsn)
+                for start, length, line, text in boundaries:
+                    b.edge(
+                        Key("Program", name),
+                        "HARDCODES",
+                        dataset,
+                        source,
+                        line,
+                        start=start,
+                        length=length,
+                        text=text,
+                        label="record declared in the program",
+                    )
                 _use(b, Key("Program", name), use, dataset, source)
                 if use.reads:
                     b.edge(key, "READS", dataset, path, dd.line if dd else step.line)
                 if use.writes:
                     b.edge(key, "WRITES", dataset, path, dd.line if dd else step.line)
+
+
+def _embedded_jobs(b: _Builder, programs: dict[str, tuple[Path, Program]]) -> None:
+    """Programs that write JCL to the internal reader, with any byte positions they override."""
+    procedures = {p.stem.upper(): jcl.parse(_read(p)) for p in b.files(".prc")}
+    for path, program in programs.values():
+        cards = embedded_jcl(_read(path))
+        if not cards:
+            continue
+        source = [number for number, _ in cards]
+        own = {text.strip() for _, text in cards}
+        steps = jcl.parse("\n".join(text for _, text in cards))
+        key = Key("Program", program.name)
+        for step in steps:
+            if step.proc in procedures:
+                b.edge(key, "SUBMITS", b.node("Procedure", step.proc), path, source[step.line - 1])
+        for step in jcl.expand(steps, procedures):
+            sortin = step.dd("SORTIN")
+            for offset in jcl.sort_offsets(step):
+                for name in sortin.datasets if sortin and offset.text in own else []:
+                    b.edge(
+                        key,
+                        "HARDCODES",
+                        b.node("Dataset", name),
+                        path,
+                        source[offset.line - 1],
+                        start=offset.start,
+                        length=offset.length,
+                        text=offset.text,
+                        label=offset.label,
+                    )
 
 
 def _use(b: _Builder, program: Key, use: FileUse, dataset: Key, source: Path) -> None:
@@ -313,16 +394,29 @@ def _tables(b: _Builder) -> None:
 
 
 def _schedule(b: _Builder) -> None:
+    """Job order from Control-M conditions; the same job may appear in several schedules.
+
+    A condition is named <schedule>-<job>, so each link records the schedule of both ends. A
+    chain is real only where the end of one link and the start of the next share a schedule.
+    """
     for path in b.files(".controlm"):
         text = _read(path)
-        for job in ET.fromstring(text).iter("JOB"):
-            name = job.attrib["JOBNAME"].upper()
-            found = re.search(rf'JOBNAME="{re.escape(job.attrib["JOBNAME"])}"', text)
-            line = text.count("\n", 0, found.start()) + 1 if found else 1
-            for condition in job.findall("INCOND"):
-                before = condition.attrib["NAME"].rsplit("-", 1)[-1].upper()
-                if before != name:
-                    b.edge(b.node("Job", name), "RUNS_AFTER", b.node("Job", before), path, line)
+        for folder in ET.fromstring(text):
+            schedule = folder.attrib.get("FOLDER_NAME", "")
+            for job in folder.iter("JOB"):
+                name = job.attrib["JOBNAME"].upper()
+                for condition in job.findall("INCOND"):
+                    before, _, job_before = condition.attrib["NAME"].rpartition("-")
+                    at = text.find(f'<INCOND NAME="{condition.attrib["NAME"]}"')
+                    b.edge(
+                        b.node("Job", name),
+                        "RUNS_AFTER",
+                        b.node("Job", job_before.upper()),
+                        path,
+                        text.count("\n", 0, at) + 1,
+                        schedule=schedule,
+                        after_schedule=before,
+                    )
 
 
 def _shape_by_length(b: _Builder) -> None:

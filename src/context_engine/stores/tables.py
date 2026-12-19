@@ -48,7 +48,11 @@ def _vector(values: Any) -> str:
 
 def chunks(root: Path) -> Iterator[tuple[str, int, int, str]]:
     """Cut every source and document file into 25-line passages: (file, first, last, text)."""
-    files = [root / "README.md", *sorted((root / "app").rglob("*"))]
+    files = [
+        root / "README.md",
+        *sorted((root / "app").rglob("*")),
+        *sorted((root / "samples").rglob("*")),
+    ]
     for path in files:
         if not path.is_file() or path.suffix.lower() not in TEXT_FILES:
             continue
@@ -171,6 +175,10 @@ class TableStore:
                 "INSERT INTO chunk (id, file, first_line, last_line, text, embedding) "
                 "VALUES (%s, %s, %s, %s, %s, %s)",
                 [(i, *c, v) for i, (c, v) in enumerate(zip(cut, vectors, strict=True))],
+            )
+            cur.execute(
+                "INSERT INTO term SELECT u.lexeme, c.id, cardinality(u.positions) "
+                "FROM chunk c CROSS JOIN LATERAL unnest(c.words) AS u"
             )
         return {
             "artifacts": len(extraction.nodes),

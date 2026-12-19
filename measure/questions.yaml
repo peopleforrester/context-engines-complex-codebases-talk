@@ -1,0 +1,104 @@
+# ABOUTME: The measurement's questions and the answers each needs, read from CardDemo's source.
+# ABOUTME: `needs` was written from text searches of the files, never from the graph; `how` says which.
+
+# Types: chain (several links), lookup (one exact thing), meaning (words the code may not use),
+# aggregate (count, rank, absence), unanswerable (the repository does not say).
+# A need is met when the context contains it as a whole word. "a|b" accepts either form.
+
+questions:
+  - {id: chain-1, type: chain, ask: "Which places break if I widen TRAN-MERCHANT-ZIP in CVTRA05Y?",
+     needs: [CREASTMT, TRANFILE, TRANIDX, TRANREPT.jcl, TRANREPT.prc, CORPT00C, SORTTEST, CBTRN03C, COSTM01, CVEXPORT],
+     how: "grep for 263, 304 and 305 in app and samples; read COSTM01 and the MOVE in CBEXPORT"}
+  - {id: chain-2, type: chain, ask: "If I change CBSTM03B, which job is affected?",
+     needs: [CBSTM03A, CREASTMT], how: "grep CALL 'CBSTM03B', then PGM=CBSTM03A"}
+  - {id: chain-3, type: chain, ask: "What depends on CSUTLDTC, up to the transactions users type?",
+     needs: [CORPT00C, COTRN02C, CR00, CT02], how: "grep CALL 'CSUTLDTC', then the CSD"}
+  - {id: chain-4, type: chain, ask: "Which jobs have to finish before the job DISCGRP can start?",
+     needs: [CLOSEFIL, MNTTRDB2], how: "INCOND names in the Control-M file"}
+  - {id: chain-5, type: chain, ask: "The job INTCALC fails. Which jobs scheduled after it are held up?",
+     needs: [COMBTRAN, WAITSTEP, OPENFIL], how: "INCOND names in the Control-M file"}
+  - {id: chain-6, type: chain, ask: "How is the copybook CVTRA05Y connected to the job CREASTMT?",
+     needs: [TRANSACT.VSAM.KSDS|CBSTM03A], how: "read CREASTMT.JCL and CBTRN02C"}
+  - {id: chain-7, type: chain, ask: "What breaks if I widen TRANCAT-CD in CVTRA01Y?",
+     needs: [PRTCATBL, TCATBALF, CBACT04C, CBTRN02C],
+     how: "grep the 17-byte key and SYMNAMES positions; grep COPY CVTRA01Y"}
+  - {id: chain-8, type: chain, ask: "Which jobs read the files that CBTRN02C writes?",
+     needs: [CREASTMT, TRANBKP, TRANREPT, INTCALC, PRTCATBL],
+     how: "files CBTRN02C opens for output in POSTTRAN.jcl, then grep those names in app/jcl"}
+
+  - {id: lookup-1, type: lookup, ask: "Which program does transaction CAUP start?",
+     needs: [COACTUPC], how: "CARDDEMO.CSD"}
+  - {id: lookup-2, type: lookup, ask: "Which copybooks does CBACT04C include?",
+     needs: [CVTRA01Y, CVACT03Y, CVTRA02Y, CVACT01Y, CVTRA05Y], how: "grep COPY in CBACT04C.cbl"}
+  - {id: lookup-3, type: lookup, ask: "Where is WS-REJECT-COUNT used?",
+     needs: [CBTRN02C], how: "grep WS-REJECT-COUNT"}
+  - {id: lookup-4, type: lookup, ask: "Which file contains 'OVERLIMIT TRANSACTION'?",
+     needs: [CBTRN02C], how: "grep OVERLIMIT"}
+  - {id: lookup-5, type: lookup, ask: "Which programs write TRANSACT.VSAM.KSDS?",
+     needs: [CBTRN02C, COTRN02C, COBIL00C], how: "grep WRITE and REWRITE on TRANSACT"}
+  - {id: lookup-6, type: lookup, ask: "At which byte does TRAN-CARD-NUM start in CVTRA05Y?",
+     needs: ["263"], how: "added up by hand from the copybook"}
+  - {id: lookup-7, type: lookup, ask: "Which Db2 table does COTRTLIC query?",
+     needs: [TRANSACTION_TYPE], how: "grep EXEC SQL in COTRTLIC.cbl"}
+  - {id: lookup-8, type: lookup, ask: "Where is PARM-START-DATE defined?",
+     needs: [CORPT00C, TRANREPT], how: "grep PARM-START-DATE"}
+
+  - {id: meaning-1, type: meaning, ask: "How is monthly interest worked out for an account?",
+     needs: [CBACT04C], how: "program header and paragraph 1300-COMPUTE-INTEREST"}
+  - {id: meaning-2, type: meaning, ask: "What happens when a purchase would exceed someone's credit limit?",
+     needs: [CBTRN02C|COPAUA0C], how: "reject code 102 in CBTRN02C; the authorization check in COPAUA0C"}
+  - {id: meaning-3, type: meaning, ask: "How does a customer pay off the whole balance online?",
+     needs: [COBIL00C], how: "program header"}
+  - {id: meaning-4, type: meaning, ask: "Where does the code reject an invalid phone area code?",
+     needs: [CSLKPCDY|COACTUPC], how: "comments in CSLKPCDY; its use in COACTUPC"}
+  - {id: meaning-5, type: meaning, ask: "How are statements turned into web pages?",
+     needs: [CBSTM03A], how: "HTML output file in CBSTM03A"}
+  - {id: meaning-6, type: meaning, ask: "Where is the password checked at sign-on?",
+     needs: [COSGN00C], how: "comparison with SEC-USR-PWD"}
+  - {id: meaning-7, type: meaning, ask: "How does an operator flag a purchase as fraudulent?",
+     needs: [COPAUS1C|COPAUS2C], how: "program headers"}
+  - {id: meaning-8, type: meaning, ask: "What pauses a batch run for a while?",
+     needs: [COBSWAIT|WAITSTEP], how: "program header"}
+
+  - {id: aggregate-1, type: aggregate, ask: "How many programs are there?",
+     needs: ["44"], how: "find -iname '*.cbl'"}
+  - {id: aggregate-2, type: aggregate, ask: "How many screens does the application have?",
+     needs: ["21"], how: "find -iname '*.bms'"}
+  - {id: aggregate-3, type: aggregate, ask: "What is the total number of JCL jobs?",
+     needs: ["55"], how: "find -iname '*.jcl' in app and samples"}
+  - {id: aggregate-4, type: aggregate, ask: "How many transaction codes are defined?",
+     needs: ["30"], how: "grep DEFINE TRANSACTION, distinct, outside the READMEs"}
+  - {id: aggregate-5, type: aggregate, ask: "Which program is the largest?",
+     needs: [COACTUPC], how: "wc -l"}
+  - {id: aggregate-6, type: aggregate, ask: "Which copybooks are included by the most programs?",
+     needs: [COCOM01Y, COTTL01Y, CSDAT01Y, CSMSG01Y], how: "count of files with a COPY line"}
+  - {id: aggregate-7, type: aggregate, ask: "Which copybooks are never used by a program?",
+     needs: [UNUSED1Y], how: "copybooks with no COPY line"}
+  - {id: aggregate-8, type: aggregate, ask: "Which job is the longest?",
+     needs: [CBADMCDJ], how: "wc -l"}
+
+  - {id: unanswerable-1, type: unanswerable, ask: "Which Kafka topic does the billing service publish to?", needs: []}
+  - {id: unanswerable-2, type: unanswerable, ask: "Who is on call for this system this week?", needs: []}
+  - {id: unanswerable-3, type: unanswerable, ask: "What is our cloud spend for the Kubernetes cluster?", needs: []}
+  - {id: unanswerable-4, type: unanswerable, ask: "Why did we pick React for the customer portal?", needs: []}
+  - {id: unanswerable-5, type: unanswerable, ask: "Where are the Terraform modules for the staging environment?", needs: []}
+  - {id: unanswerable-6, type: unanswerable, ask: "What did the security audit conclude last quarter?", needs: []}
+  - {id: unanswerable-7, type: unanswerable, ask: "How do I rotate the OAuth client secret?", needs: []}
+  - {id: unanswerable-8, type: unanswerable, ask: "What is the holiday schedule for the support team?", needs: []}
+
+# Used once to choose the vector search cutoff in config/routing.yaml. Never scored.
+calibration:
+  answerable:
+    - "How does the application add a new user?"
+    - "What turns a date into another format?"
+    - "Where are credit card numbers validated?"
+    - "How does the daily posting decide that a card is unknown?"
+    - "How are old authorizations removed?"
+    - "What moves customer data into a portable file?"
+  unanswerable:
+    - "Which Slack channel gets the deployment alerts?"
+    - "What is the GraphQL schema for orders?"
+    - "How is the mobile app signed for the App Store?"
+    - "What is the refund policy for gift vouchers?"
+    - "How do we autoscale the web servers?"
+    - "Which vendor prints the conference badges?"

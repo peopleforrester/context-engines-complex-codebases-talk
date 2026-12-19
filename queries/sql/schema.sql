@@ -1,7 +1,7 @@
 -- Tables, full-text and vectors for one codebase, in one Postgres database.
 CREATE EXTENSION IF NOT EXISTS vector;
 CREATE EXTENSION IF NOT EXISTS pg_trgm;
-DROP TABLE IF EXISTS artifact, edge, field, source_line, chunk CASCADE;
+DROP TABLE IF EXISTS artifact, edge, field, source_line, chunk, term CASCADE;
 CREATE TABLE artifact (
     id text PRIMARY KEY, kind text NOT NULL, name text NOT NULL, path text, lines int,
     props jsonb NOT NULL);
@@ -17,9 +17,12 @@ CREATE TABLE chunk (
     id int PRIMARY KEY, file text NOT NULL, first_line int NOT NULL, last_line int NOT NULL,
     text text NOT NULL,
     words tsvector GENERATED ALWAYS AS (to_tsvector('english', text)) STORED,
+    words_count int GENERATED ALWAYS AS (length(to_tsvector('english', text))) STORED,
     embedding vector(384) NOT NULL);
+-- One row per word per passage, filled from chunk.words after loading; BM25 reads it.
+CREATE TABLE term (lexeme text NOT NULL, chunk int NOT NULL REFERENCES chunk, uses int NOT NULL,
+                   PRIMARY KEY (lexeme, chunk));
 CREATE INDEX ON edge (dst, type);
 CREATE INDEX ON edge (src, type);
 CREATE INDEX ON source_line USING gin (text gin_trgm_ops);
-CREATE INDEX ON chunk USING gin (words);
 CREATE INDEX ON chunk USING hnsw (embedding vector_cosine_ops);

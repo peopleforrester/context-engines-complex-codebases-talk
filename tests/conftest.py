@@ -6,7 +6,7 @@ import pytest
 
 from context_engine.corpus import ensure_corpus
 from context_engine.extract import Extraction, extract
-from context_engine.ontology import load_ontology, with_fields
+from context_engine.ontology import load_ontology
 from context_engine.stores.graph import GraphStore
 from context_engine.stores.tables import TableStore
 
@@ -24,7 +24,7 @@ def extraction(carddemo: Path) -> Extraction:
 @pytest.fixture(scope="session")
 def loaded(carddemo: Path, extraction: Extraction) -> None:
     """Both stores hold CardDemo. Needs `docker compose up -d --wait`."""
-    full = with_fields(extraction)
+    full = extraction
     load_ontology().validate(full)
     with GraphStore() as graph:
         graph.load(full)
