@@ -108,3 +108,18 @@ engine. Then the request as written (`unseenasked`), which also asks for the dep
 Haiku and Sonnet. The claim "with the briefing, Haiku does the work of plain Opus" stands if Haiku with
 the engine fixes at least as many of the 11 at the median as plain Opus on the same wording. Every run is
 reported.
+
+## 2026-12-20T12:30:54Z · 2.3 · The unseen change: the claim about Haiku fails
+
+| Wording | Model | Fixed of 11, without | Fixed of 11, with the engine |
+|---|---|---|---|
+| short | Haiku | 0 | 8 |
+| short | Sonnet | 7 | 10 |
+| short | Opus | 11 | 11 |
+| as written | Haiku | 9 | 8 |
+| as written | Sonnet | 10 | 11 |
+
+By the rule fixed beforehand, "with the briefing, Haiku does the work of plain Opus" does not stand: 8
+against 11. All 10 Opus runs were complete and no Haiku run with the engine was. The 18 of 18 on the four-change
+task came from tuning on that task. The engine helps small models on a short request, and a request that
+asks for the dependents does as much for Haiku without it.

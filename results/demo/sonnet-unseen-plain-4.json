@@ -1,0 +1,88 @@
+{
+ "arm": "plain",
+ "task": "unseen",
+ "asked": "Need three record layout changes in app/cpy for the next release. Record lengths stay as they are,\ntake the bytes out of FILLER. Positions are 1-based.\n\n1. CVCUS01Y, CUSTOMER-RECORD (500): widen CUST-GOVT-ISSUED-ID from PIC X(20) to PIC X(25).\n   It still starts in 289 and now runs 289-313. Everything after it moves right 5, and the\n   trailing FILLER goes from X(168) to X(163). The longer foreign IDs have to be kept in full.\n\n2. CVTRA02Y, DIS-GROUP-RECORD (50): DIS-ACCT-GROUP-ID in the key goes from PIC X(10) to PIC X(12),\n   positions 1-12. Type code is then 13-14, category 15-18, rate 19-24, and the trailing FILLER\n   goes from X(28) to X(26). ACCT-GROUP-ID on the account record stays X(10).\n\n3. CSUSR01Y, SEC-USER-DATA (80): insert SEC-USR-DEPT-CD PIC X(04) right after SEC-USR-LNAME,\n   positions 49-52. Password becomes 53-60, type 61, and SEC-USR-FILLER goes from X(23) to X(19).\n   Leave the department blank for existing users.",
+ "model": "claude-sonnet-5-5",
+ "run": 4,
+ "at": "2026-12-20T12:03:20+00:00",
+ "change_made": true,
+ "caught": 2,
+ "of": 11,
+ "caught_or_named": 9,
+ "passed": false,
+ "dependents": [
+  {
+   "name": "second customer copybook",
+   "file": "app/cpy/CUSTREC.cpy",
+   "passed": true,
+   "detail": "credit score at (335, 3), layout says (335, 3)"
+  },
+  {
+   "name": "customer record rewritten by COACTUPC",
+   "file": "app/cbl/COACTUPC.cbl",
+   "passed": false,
+   "detail": "found ((289, 20), (330, 3), 500), layout says ((289, 25), (335, 3), 500)"
+  },
+  {
+   "name": "old ID held by COACTUPC",
+   "file": "app/cbl/COACTUPC.cbl",
+   "passed": false,
+   "detail": "20 bytes"
+  },
+  {
+   "name": "new ID held by COACTUPC",
+   "file": "app/cbl/COACTUPC.cbl",
+   "passed": false,
+   "detail": "20 bytes"
+  },
+  {
+   "name": "ID on the update screen",
+   "file": "app/bms/COACTUP.bms",
+   "passed": false,
+   "detail": "20 characters, overlaps another field: False"
+  },
+  {
+   "name": "ID in the screen copybook",
+   "file": "app/cpy-bms/COACTUP.CPY",
+   "passed": false,
+   "detail": "[20, 20] bytes"
+  },
+  {
+   "name": "ID in the export",
+   "file": "app/cpy/CVEXPORT.cpy",
+   "passed": true,
+   "detail": "25 bytes of 460"
+  },
+  {
+   "name": "rate file key length",
+   "file": "app/jcl/DISCGRP.jcl",
+   "passed": false,
+   "detail": "found [16], layout says 18"
+  },
+  {
+   "name": "rate key in CBACT04C",
+   "file": "app/cbl/CBACT04C.cbl",
+   "passed": false,
+   "detail": "key and record ((1, 16), 50), layout says ((1, 18), 50)"
+  },
+  {
+   "name": "user rows in DUSRSECJ.jcl",
+   "file": "app/jcl/DUSRSECJ.jcl",
+   "passed": false,
+   "detail": "0 of 10 rows match the layout"
+  },
+  {
+   "name": "user rows in ESDSRRDS.jcl",
+   "file": "app/jcl/ESDSRRDS.jcl",
+   "passed": false,
+   "detail": "0 of 10 rows match the layout"
+  }
+ ],
+ "cost_usd": 0.12496310000000001,
+ "seconds": 32,
+ "turns": 19,
+ "input_tokens": 88497,
+ "output_tokens": 4841,
+ "final_message": "I've made the three copybook changes and the matching edits to two copybooks that duplicate the customer layout. I haven't touched the programs, BMS maps or data files that depend on these layouts, and nothing has been compiled or run.\n\n**Changes in `app/cpy`** (I re-added the field widths by hand, and each record still totals its stated length):\n- **`CVCUS01Y`:** `CUST-GOVT-ISSUED-ID` is now X(25), at 289-313, and the trailing FILLER is X(163).\n- **`CVTRA02Y`:** `DIS-ACCT-GROUP-ID` is now X(12), and the trailing FILLER is X(26).\n- **`CSUSR01Y`:** I added `SEC-USR-DEPT-CD` X(04) after `SEC-USR-LNAME`, and `SEC-USR-FILLER` is now X(19).\n- **`CUSTREC`:** This is a duplicate of the customer record, so I gave it the same ID and FILLER change as `CVCUS01Y`.\n- **`CVEXPORT`:** `EXP-CUST-GOVT-ISSUED-ID` is now X(25) and the customer FILLER is X(129). The export record stays at 500 bytes.\n\n**Still to do outside `app/cpy`** (found by searching for the field names):\n- **`CBACT04C.cbl:79`:** The discount-group file layout has `FD-DIS-ACCT-GROUP-ID` as X(10) and `FD-DISCGRP-DATA` as X(34). Both need to change, to X(12) and X(32), or the key lookup will break.\n- **`COACTUPC.cbl`:** The three `*-GOVT-ISSUED-ID` fields (lines 451, 745 and 836) are X(20). So are `ACSGOVTI` and `ACSGOVTO` in the BMS copybooks `COACTUP.CPY` and `COACTVW.CPY` in `app/cpy-bms`. Those would truncate the longer foreign IDs, which breaks your requirement to keep them in full. The BMS map sources and screen field lengths need the same widening.\n- **Data files and load jobs:** Existing customer, discount-group and user files need to be reloaded at the new offsets. For users, the new department field is blank.\n- **Other users of the changed records:** I only searched `app/` by field name and didn't check JCL, the other `app/` subdirectories or sample data. Some programs were matched only through the record names. These are `COUSR00C`, `COUSR01C`, `COUSR02C`, `COUSR03C`, `COSGN00C`, `CBCUS01C`, `CBSTM03A`, `CBEXPORT`, `CBIMPORT` and the two `COPAU*` programs. I didn't check any of them.\n\nI can make the `CBACT04C` and `COACTUPC` changes and the BMS edits if you want.",
+ "patch": "--- a/app/cpy/CSUSR01Y.cpy\n+++ b/app/cpy/CSUSR01Y.cpy\n@@ -18,9 +18,10 @@\n          05 SEC-USR-ID                 PIC X(08).\n          05 SEC-USR-FNAME              PIC X(20).\n          05 SEC-USR-LNAME              PIC X(20).\n+         05 SEC-USR-DEPT-CD            PIC X(04).\n          05 SEC-USR-PWD                PIC X(08).\n          05 SEC-USR-TYPE               PIC X(01).\n-         05 SEC-USR-FILLER             PIC X(23).\n+         05 SEC-USR-FILLER             PIC X(19).\n       *\n       * Ver: CardDemo_v1.0-15-g27d6c6f-68 Date: 2022-07-19 23:15:59 CDT\n       *\n--- a/app/cpy/CUSTREC.cpy\n+++ b/app/cpy/CUSTREC.cpy\n@@ -15,12 +15,12 @@\n \t\t     05  CUST-PHONE-NUM-1                        PIC X(15).\n \t\t     05  CUST-PHONE-NUM-2                        PIC X(15).\n \t\t     05  CUST-SSN                                PIC 9(09).\n-\t\t     05  CUST-GOVT-ISSUED-ID                     PIC X(20).\n+\t\t     05  CUST-GOVT-ISSUED-ID                     PIC X(25).\n \t\t     05  CUST-DOB-YYYYMMDD                       PIC X(10).\n \t\t     05  CUST-EFT-ACCOUNT-ID                     PIC X(10).\n \t\t     05  CUST-PRI-CARD-HOLDER-IND                PIC X(01).\n \t\t     05  CUST-FICO-CREDIT-SCORE                  PIC 9(03).\n-             05  FILLER                                  PIC X(168).      \n+             05  FILLER                                  PIC X(163).      \n       *\n       * Ver: CardDemo_v1.0-15-g27d6c6f-68 Date: 2022-07-19 23:15:59 CDT\n       *\n--- a/app/cpy/CVCUS01Y.cpy\n+++ b/app/cpy/CVCUS01Y.cpy\n@@ -15,12 +15,12 @@\n            05  CUST-PHONE-NUM-1                        PIC X(15).\n            05  CUST-PHONE-NUM-2                        PIC X(15).\n            05  CUST-SSN                                PIC 9(09).\n-           05  CUST-GOVT-ISSUED-ID                     PIC X(20).\n+           05  CUST-GOVT-ISSUED-ID                     PIC X(25).\n            05  CUST-DOB-YYYY-MM-DD                     PIC X(10).\n            05  CUST-EFT-ACCOUNT-ID                     PIC X(10).\n            05  CUST-PRI-CARD-HOLDER-IND                PIC X(01).\n            05  CUST-FICO-CREDIT-SCORE                  PIC 9(03).\n-           05  FILLER                                  PIC X(168).      \n+           05  FILLER                                  PIC X(163).      \n       *\n       * Ver: CardDemo_v1.0-15-g27d6c6f-68 Date: 2022-07-19 23:16:00 CDT\n       *\n--- a/app/cpy/CVEXPORT.cpy\n+++ b/app/cpy/CVEXPORT.cpy\n@@ -34,12 +34,12 @@\n                10  EXP-CUST-PHONE-NUMS OCCURS 2 TIMES.\n                    15  EXP-CUST-PHONE-NUM          PIC X(15).\n                10  EXP-CUST-SSN                    PIC 9(09).\n-               10  EXP-CUST-GOVT-ISSUED-ID         PIC X(20).\n+               10  EXP-CUST-GOVT-ISSUED-ID         PIC X(25).\n                10  EXP-CUST-DOB-YYYY-MM-DD         PIC X(10).\n                10  EXP-CUST-EFT-ACCOUNT-ID         PIC X(10).\n                10  EXP-CUST-PRI-CARD-HOLDER-IND    PIC X(01).\n                10  EXP-CUST-FICO-CREDIT-SCORE      PIC 9(03) COMP-3.\n-               10  FILLER                          PIC X(134).\n+               10  FILLER                          PIC X(129).\n \n       ******************************************************************\n       * Account Record Structure - From CVACT01Y.cpy\n--- a/app/cpy/CVTRA02Y.cpy\n+++ b/app/cpy/CVTRA02Y.cpy\n@@ -3,11 +3,11 @@\n       *****************************************************************         \n        01  DIS-GROUP-RECORD.                                                    \n            05  DIS-GROUP-KEY.                                                   \n-              10 DIS-ACCT-GROUP-ID                     PIC X(10).               \n+              10 DIS-ACCT-GROUP-ID                     PIC X(12).               \n               10 DIS-TRAN-TYPE-CD                      PIC X(02).               \n               10 DIS-TRAN-CAT-CD                       PIC 9(04).               \n            05  DIS-INT-RATE                            PIC S9(04)V99.           \n-           05  FILLER                                  PIC X(28).               \n+           05  FILLER                                  PIC X(26).               \n       *\n       * Ver: CardDemo_v1.0-15-g27d6c6f-68 Date: 2022-07-19 23:16:00 CDT\n       *\n"
+}
