@@ -61,6 +61,8 @@ CVTRA05Y          the copybook that changes
 
    For the harder version, four changes and 18 dependents, use `--task release`. A run takes one to five
    minutes, so show the recorded results.
+   The briefing was tuned on that task. `--task unseen` is the fairer one to show: three changes and 11
+   dependents that it was not tuned for.
 
 4. Split the change among ten sub-agents.
 

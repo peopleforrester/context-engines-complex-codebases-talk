@@ -9,21 +9,25 @@ codebase. They show how this engine behaved here and do not rank the database pr
 
 ## Summary
 
-- **With the briefing, Haiku did the work of plain Opus.** Asked briefly for four record changes
-  with 18 dependents, Haiku fixed none of them without the engine. With it, all five runs fixed all 18, at a
-  median of $0.06. Plain Opus fixed all 18 in four of five runs, at $1.75. The briefing was improved
-  twice on this task before that result, so read it as the result of a tuned briefing.
+- **On a short request, the briefing helps small models.** On a change the engine had never seen, with 11
+  dependents, Haiku went from fixing none to a median of 8, and Sonnet from 7 to 10.
+- **It does not turn Haiku into Opus.** Plain Opus fixed all 11 in every run. An earlier task had
+  suggested otherwise: Haiku fixed 18 of 18 in all five runs. The briefing had been improved twice on that
+  task, and the result did not carry over.
+- **Asking for the dependents does as much.** With one more sentence in the request, Haiku fixed 9 of the 11
+  without the engine and 8 with it. Sonnet fixed 10 and 11.
 - **Opus does not need the engine here.** A test fixed in advance ([decisions.md](../decisions.md))
   asked whether Opus misses dependents on its own when four changes arrive together. It mostly does not:
-  one of ten plain runs left any of the 18 unfixed.
+  one of ten plain runs left any of the 18 unfixed, and none of five on the unseen change.
 - **Facts alone were not enough.** Given only the facts, Haiku and Sonnet reported the 11 dependents of a
   smaller change and fixed all of them in one of ten runs. One added instruction raised that to seven of
   ten.
 - **A badly worded instruction made Opus worse.** It named byte positions and left out a receiving field
   that had become too short. Opus then left that field alone in nine of ten short runs, against one of
   five without the engine.
-- **The router does not generalize yet.** It held 82% of what the author's 40 questions needed, and 33%
-  on 38 questions written by someone who had not seen it. Plain text search held 36%.
+- **The router is ahead of text search by a little on new questions.** It held 51% of what 40 unseen
+  questions needed, and text search held 47%. On the author's own questions it holds 90%. An earlier router
+  that needed a name in the request held 44%.
 
 ## Same change, with and without the engine
 
@@ -118,7 +122,39 @@ The task, the grader and the number of runs were committed before the first run.
   five without the engine. With version 2 all five were.
 - Asking carefully is the cheap alternative. With no engine, the thorough wording took Haiku from none to
   three complete runs of five, at $0.29 a run.
-- Versions 2 and 3 were written after seeing these runs. No second task has tested them.
+- Versions 2 and 3 were written after seeing these runs, so the next section tests version 3 on an
+  unseen change.
+
+## An unseen change
+
+A separate writer, a model told to read only the CardDemo source, designed three other record changes and
+listed their 11 dependents ([unseen-change.yaml](../measure/unseen-change.yaml)). The grader, the
+runs and the rule for reading them were committed before the first run, and the engine was not changed. "As written" is the writer's
+request. "Short" leaves out its last line, "Please make the changes, and fix whatever else in the code
+base has to change with them."
+
+<!-- table:unseen -->
+| Wording | Model | Engine | Runs | Fixed, of 11 | Fixed or named, of 11 | Runs with all 11 fixed | Runs with all 11 fixed or named | Turns | Seconds | Cost, $ |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| short | haiku | no | 5 | 0 | 8 (2 to 8) | 0 of 5 | 0 of 5 | 11 (10 to 15) | 16 (11 to 25) | 0.005 (0.003 to 0.007) |
+| short | haiku | version 3 | 5 | 8 (5 to 9) | 10 | 0 of 5 | 0 of 5 | 47 (37 to 53) | 124 (99 to 140) | 0.032 (0.028 to 0.039) |
+| short | sonnet | no | 5 | 7 (2 to 7) | 9 | 0 of 5 | 0 of 5 | 36 (19 to 44) | 53 (32 to 55) | 0.233 (0.125 to 0.267) |
+| short | sonnet | version 3 | 5 | 10 (9 to 10) | 10 (10 to 11) | 0 of 5 | 2 of 5 | 55 (53 to 61) | 93 (83 to 101) | 0.385 (0.382 to 0.439) |
+| short | opus | no | 5 | 11 | 11 | 5 of 5 | 5 of 5 | 63 (60 to 67) | 106 (95 to 111) | 1.646 (1.427 to 1.797) |
+| short | opus | version 3 | 5 | 11 | 11 | 5 of 5 | 5 of 5 | 62 (59 to 69) | 105 (100 to 105) | 1.668 (1.268 to 1.729) |
+| as written | haiku | no | 5 | 9 (9 to 11) | 10 (9 to 11) | 1 of 5 | 1 of 5 | 61 (54 to 64) | 200 (141 to 242) | 0.075 (0.039 to 0.133) |
+| as written | haiku | version 3 | 5 | 8 (8 to 10) | 10 | 0 of 5 | 0 of 5 | 58 (53 to 67) | 191 (184 to 221) | 0.063 (0.048 to 0.105) |
+| as written | sonnet | no | 5 | 10 (9 to 10) | 10 (10 to 11) | 0 of 5 | 1 of 5 | 52 (49 to 66) | 82 (76 to 121) | 0.379 (0.331 to 0.569) |
+| as written | sonnet | version 3 | 5 | 11 (9 to 11) | 11 (10 to 11) | 3 of 5 | 3 of 5 | 58 (48 to 71) | 105 (82 to 118) | 0.476 (0.375 to 0.509) |
+<!-- end -->
+
+- The rule fixed in advance was that Haiku with the engine should match plain Opus at the median. It
+  fixed 8 and Opus fixed 11, so the claim fails.
+- No Haiku run with the engine was complete, on either wording. One of five without it was, when asked for
+  the dependents.
+- The engine does not know every kind of dependent. It had nothing on user records typed inside two jobs
+  or on a screen field that had to move, and these are most of what the small models left.
+- On Opus the engine changed neither the result nor the cost.
 
 ## Each store alone
 
@@ -130,28 +166,30 @@ right context is empty.
 <!-- table:stores -->
 | Arm | chain | lookup | meaning | aggregate | unanswerable | all | tokens | median ms |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| graph alone | 1.00 | 0.62 | 0.00 | 1.00 | 1.00 | 0.72 | 284 | 5 |
-| SQL alone | 1.00 | 0.62 | 0.00 | 1.00 | 1.00 | 0.72 | 284 | 2 |
-| search alone | 0.66 | 0.62 | 0.50 | 0.28 | 0.00 | 0.41 | 2853 | 15 |
-| vectors alone | 0.27 | 0.36 | 1.00 | 0.22 | 0.12 | 0.40 | 2834 | 28 |
-| engine | 1.00 | 1.00 | 0.62 | 1.00 | 0.50 | 0.82 | 1037 | 7 |
+| graph alone | 1.00 | 0.62 | 0.00 | 1.00 | 1.00 | 0.72 | 288 | 6 |
+| SQL alone | 1.00 | 0.62 | 0.00 | 1.00 | 1.00 | 0.72 | 288 | 3 |
+| search alone | 0.66 | 0.62 | 0.50 | 0.28 | 0.00 | 0.41 | 2853 | 12 |
+| vectors alone | 0.27 | 0.36 | 1.00 | 0.22 | 0.12 | 0.40 | 2834 | 26 |
+| engine | 1.00 | 1.00 | 0.88 | 1.00 | 0.62 | 0.90 | 1321 | 41 |
 <!-- end -->
 
 - The graph and SQL arms score the same because their queries return the same rows. SQL was faster at
   this size.
 - "Search alone" gets exact matches for code-like names first, then passages ranked with BM25. It is
   Postgres, and says nothing about Elasticsearch or OpenSearch.
-- The engine scores below vectors alone on meaning. Its cutoff, set on 12 separate calibration
-  questions, returned nothing for three answerable questions. The same cutoff kept it silent on four of
-  eight questions with no answer, where vectors alone kept silent on one.
+- The router was tuned on these questions, so read the engine's row as a best case.
+- The engine stays silent on five of the eight questions with no answer. All five name a product the
+  repository never mentions.
 - The vector index is approximate, so that arm's aggregate score moved between 0.09 and 0.22 across
   rebuilds.
 
 ## Held-out questions
 
-The questions above were written by the author of the rules. A separate writer, a model told to read
-only the CardDemo source, wrote 38 more ([heldout.yaml](../measure/heldout.yaml)). They were scored once,
-after the last rule was added, and this is that first score.
+The questions above were written by the author of the rules. Two sets came from separate writers, models
+told to read only the CardDemo source. Each set was scored once, and these are those first scores.
+
+**First set, 38 questions** ([heldout.yaml](../measure/heldout.yaml)), with a router that needed a name
+in the request:
 
 <!-- table:heldout -->
 | Arm | files | chain | lookup | meaning | aggregate | unanswerable | all | tokens | median ms |
@@ -163,13 +201,32 @@ after the last rule was added, and this is that first score.
 | engine | 0.46 | 0.39 | 0.50 | 0.08 | 0.17 | 0.33 | 0.33 | 1181 | 21 |
 <!-- end -->
 
-- 19 of the 32 answerable questions name no artifact the router recognizes: "someone's account balance is
-  off in the account master". The rules start from a name, so on those the engine held 24%, and search 36%.
-- On the 13 that do name one, the engine held 46% and search 52%. Some asked for things the graph does not
-  hold, such as the value a job passes to its program.
-- The rule for questions about files was added just before this test. It took the question it was written
-  for, "Which jobs read the files that CBTRN02C writes?", from 0 to 100%. It fired on three of the eight
-  held-out file questions and answered two.
+19 of its 32 answerable questions name no artifact: "someone's account balance is off in the account
+master". The engine held 24% on those and 46% on the rest.
+
+**Second set, 40 questions** ([heldout-2.yaml](../measure/heldout-2.yaml)). The
+router now matches a description against comments and documents, and searches inside a named file. It was tuned on the first set and committed
+before the second was scored. The earlier router ran on the same questions:
+
+<!-- table:heldout2 -->
+| Arm | files | chain | lookup | meaning | aggregate | unanswerable | all | tokens | median ms |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| graph alone | 0.35 | 0.31 | 0.14 | 0.00 | 0.33 | 1.00 | 0.35 | 257 | 3 |
+| SQL alone | 0.35 | 0.31 | 0.14 | 0.00 | 0.33 | 1.00 | 0.35 | 257 | 2 |
+| search alone | 0.56 | 0.42 | 1.00 | 0.50 | 0.22 | 0.00 | 0.47 | 2863 | 31 |
+| vectors alone | 0.25 | 0.37 | 0.71 | 0.67 | 0.04 | 0.00 | 0.35 | 2812 | 44 |
+| engine, earlier router | 0.44 | 0.45 | 0.29 | 0.50 | 0.33 | 0.67 | 0.44 | 1146 | 38 |
+| engine | 0.88 | 0.64 | 0.57 | 0.33 | 0.33 | 0.17 | 0.51 | 2048 | 111 |
+<!-- end -->
+
+- The gain is in following files (0.88 against 0.56 for text search) and other chains.
+- It costs silence. The engine offered something on five of the six questions with no answer, where the
+  earlier router did on two. Similarity scores for questions with and without an answer overlap, so no
+  cutoff separates them.
+- On single facts, text search is better: 1.00 against 0.57. The rules sent several of those questions to the
+  graph, which does not hold the fact.
+- Without the six unanswerable questions, the engine held 57% and text search 55%. On 40 questions that is
+  no real difference.
 - A briefing is a starting point, and an agent can still search after it. This score says how often the
   briefing alone would have been enough.
 
@@ -181,9 +238,9 @@ leaves out files, jobs and schedules. "No ontology" returns everything within th
 <!-- table:ontology -->
 | Graph with | chain | lookup | all | tokens | median ms |
 | --- | --- | --- | --- | --- | --- |
-| full ontology | 1.00 | 0.62 | 0.81 | 628 | 5 |
-| no ontology | 0.86 | 0.56 | 0.71 | 2597 | 20 |
-| narrow ontology | 0.21 | 0.25 | 0.23 | 158 | 4 |
+| full ontology | 1.00 | 0.62 | 0.81 | 639 | 5 |
+| no ontology | 0.86 | 0.56 | 0.71 | 2599 | 18 |
+| narrow ontology | 0.21 | 0.25 | 0.23 | 168 | 5 |
 <!-- end -->
 
 A narrow ontology did worse than none. Leaving the ontology out cost little accuracy and about five
@@ -233,7 +290,7 @@ expensive, so a briefing costs about twice what a word count suggests.
 
 ## Limits
 
-- One codebase of about 44,000 lines of COBOL, copybooks and JCL, two graded tasks, and three to five
+- One codebase of about 44,000 lines of COBOL, copybooks and JCL, three graded tasks, and three to five
   runs per cell.
 - The author wrote the questions, the rules and the extractor. After a first scoring, in which the
   engine reached 0.74, four things changed and the same questions were scored again: a fault in
@@ -250,6 +307,7 @@ expensive, so a briefing costs about twice what a word count suggests.
 uv run context-engine measure
 uv run context-engine demo --model haiku --task short --runs 5
 uv run context-engine demo --model haiku --task release --runs 5
+uv run context-engine demo --model haiku --task unseen --runs 5
 uv run context-engine echo --runs 5
 uv run context-engine lanes --model haiku
 uv run context-engine report

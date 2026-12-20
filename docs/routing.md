@@ -20,7 +20,14 @@ fills in the order below.
 | `unused` | what nothing uses | SQL | The answer is what is missing |
 | `literal` | a quoted string or an unknown code-like name | text search | An exact string needs an exact match |
 | `about` | a named artifact with no other rule | graph | The request does not say what it wants to know |
+| `inside` | a question about a named program, job or screen | vectors, within its files | The answer may be a detail no graph holds |
 | `meaning` | a question that names no artifact | vectors | It describes behavior in words the code may not use |
+
+A request often describes an artifact and names none: "the account master". When no name is found, the
+engine compares the request with what comments, documents and CICS definitions say about each artifact,
+and the five closest stand in for the name. The rules for layout changes and connections stay out of
+this, because a guess must not declare what a change breaks. A request that names a product the
+repository never mentions, such as Kafka, gets no briefing.
 
 Try a request and see its route:
 
@@ -49,9 +56,10 @@ numbers reads like every other sort card.
 
 ## Where the rules stop working
 
-The dependency rules need the request to name an artifact. On 38 questions by a writer who had not seen
-the rules, the briefings held 33% of the needed names. Most of those questions describe an artifact, as in
-"the account master", and the router does not resolve a description to a name. See
+On 40 questions by a writer who had not seen the rules, the briefings held 51% of the needed names, against
+47% for text search. Three weak spots remain: a single fact the graph does not hold, such as a literal in a
+program; a question that counts something the count query does not cover; and a question the repository
+cannot answer, which now usually gets a briefing anyway. See
 [the measurement](measurement.md#held-out-questions).
 
 ## Adapting the rules

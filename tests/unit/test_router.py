@@ -42,10 +42,10 @@ def test_a_kind_word_next_to_a_name_settles_which_one(router: Router) -> None:
     ("text", "rules"),
     [
         ("What breaks if I widen TRAN-MERCHANT-ZIP in CVTRA05Y?", ["layout_change"]),
-        ("Which programs depend on CSUTLDTC?", ["program_change"]),
+        ("Which programs depend on CSUTLDTC?", ["program_change", "inside"]),
         ("Who writes the TRANSACT file?", ["dataset_use"]),
         ("How is CVTRA05Y connected to the job CREASTMT?", ["chain"]),
-        ("What is scheduled before job TRANBKP?", ["job_order"]),
+        ("What is scheduled before job TRANBKP?", ["job_order", "inside"]),
         ("How many programs are there?", ["count"]),
         ("Which copybook is included by the most programs?", ["rank"]),
         ("Which copybooks are unused?", ["unused"]),
@@ -53,8 +53,8 @@ def test_a_kind_word_next_to_a_name_settles_which_one(router: Router) -> None:
         ("Where is WS-REJECT-COUNT set?", ["literal"]),
         ("How is interest worked out for an account?", ["meaning"]),
         ("Tell me about CBSTM03A", ["about"]),
-        ("Which jobs read the files that CBTRN02C writes?", ["file_flow"]),
-        ("What consumes the output of the job INTCALC?", ["file_flow"]),
+        ("Which jobs read the files that CBTRN02C writes?", ["file_flow", "inside"]),
+        ("What consumes the output of the job INTCALC?", ["file_flow", "inside"]),
         ("Thanks, that looks good", []),
     ],
 )

@@ -19,8 +19,16 @@ follow_up:
   max_words: 10
   words: [yes, "yes,", ok, okay, sure, go, do, proceed, continue, that, it, those, them, this, same]
 
+# A request can describe an artifact without naming it: "the account master". When no name is found
+# and no counting rule answers, the request is matched against what comments and documents say about
+# each artifact. The closest ones stand in for the missing names.
+describe:
+  limit: 5
+  minimum_score: 0.60
+
 rules:
   - name: layout_change
+    named_only: true
     entities: [Field, Copybook]
     words: [change, changes, changing, widen, widening, resize, extend, expand, shorten, shrink,
             modify, move, remove, add, grow, longer, impact, affect, affects, affected, break,
@@ -55,6 +63,7 @@ rules:
     why: "Callers of callers, menus, transactions and jobs are a walk of unknown depth."
 
   - name: chain
+    named_only: true
     entities: [Program, Copybook, Field, Job, Procedure, Dataset, Transaction, Table, Mapset]
     at_least: 2
     words: [between, connect, connects, connected, connection, path, chain, link, linked, related,
@@ -107,6 +116,14 @@ rules:
     store: graph
     queries: [about]
     why: "The request names an artifact without saying what it wants to know."
+
+  - name: inside
+    entities: [Program, Job, Procedure, Copybook, Mapset]
+    words: [how, why, what, where, which, when, does, is, are, can, explain, show, find]
+    unless: [layout_change, chain]
+    store: vector
+    queries: [search_inside]
+    why: "The request names the file; the answer may be a detail no graph holds."
 
   - name: meaning
     entities: none

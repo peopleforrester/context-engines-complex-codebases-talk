@@ -95,6 +95,16 @@ On the short release all 15 version 3 runs fixed all 18 dependents: Haiku at a m
 $0.45, Opus at $2.36. Plain Opus did so in four of five, at $1.75. The held-out questions have been seen,
 so a later router needs a new set.
 
+## 2026-12-20T11:54:35Z · 2.1 · A router that works from descriptions, and its test fixed in advance
+
+The first held-out set showed that 19 of 32 answerable questions name no artifact. The router now matches
+such a request against comments and documents, and adds passages from a named file. It was tuned on the
+author's 40 questions and on that first set, which is therefore spent.
+
+The test is `measure/heldout-2.yaml`, 40 questions by a writer who read only the CardDemo source. The router's
+author has not read them at this commit. They are scored once, with the earlier router on the same
+questions for comparison, and both scores are reported whatever they are.
+
 ## 2026-12-20T11:56:08Z · 2.1 · A change nobody tuned for, fixed in advance
 
 Briefing version 3 was tuned on the four-change task, so it needs a change it has not seen. A separate
@@ -123,3 +133,4 @@ By the rule fixed beforehand, "with the briefing, Haiku does the work of plain O
 against 11. All 10 Opus runs were complete and no Haiku run with the engine was. The 18 of 18 on the four-change
 task came from tuning on that task. The engine helps small models on a short request, and a request that
 asks for the dependents does as much for Haiku without it.
+

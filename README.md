@@ -29,21 +29,25 @@ bytes in the record, and eleven other places depend on their old positions.
 | Sonnet | 0 of 5 | 1 of 5 | 4 of 5 |
 | Opus | 0 of 3 (fixed 10, reported the last) | 3 of 3 | not run |
 
-**Four changes in one request, 18 dependents.** Runs that fixed all eighteen, and the median cost:
+**An unseen change.** A separate writer designed three record changes with 11
+dependents. The dependents fixed, at the median of five runs:
 
-| Model | Without the engine | With the engine |
-|---|---|---|
-| Haiku | 0 of 5, $0.01 | 5 of 5, $0.06 |
-| Sonnet | 0 of 5, $0.05 | 5 of 5, $0.45 |
-| Opus | 4 of 5, $1.75 | 5 of 5, $2.36 |
+| Request | Model | Without the engine | With the engine |
+|---|---|---|---|
+| Names only the three edits | Haiku | 0 | 8 |
+| | Sonnet | 7 | 10 |
+| | Opus | 11 | 11 |
+| Also asks to fix whatever else must change | Haiku | 9 | 8 |
+| | Sonnet | 10 | 11 |
 
-The briefing was improved twice on this second task before these runs. Opus finds nearly everything
-unaided, so here the engine's value is that a small model can do the same job.
+So the briefing helps a small model when the request is short. One more sentence in the request
+does about as much for Haiku, and Opus needs neither. On a four-change task the briefing had been tuned on, Haiku
+fixed all 18 dependents in five of five runs. That did not carry over to this one.
 
-**Where it falls short.** On 38 questions written by someone who had not seen the engine, its briefings
-held 33% of the needed answers, no better than plain text search at 36%. The rules need the request to
-name an artifact, and most of those questions describe one instead. The full tables, the method and the
-limits are in [docs/measurement.md](docs/measurement.md).
+**Finding the answer to a question.** On 40 questions by a writer who had not seen the engine, its briefings
+held 51% of the needed answers, and plain text search held 47%. It is better at following data from program
+to program (88% against 56%) and worse at single facts (57% against 100%). The full tables, the method and
+the limits are in [docs/measurement.md](docs/measurement.md).
 
 ## Talk materials
 

@@ -54,16 +54,30 @@ With four changes in one request, the briefing filled up with byte positions and
 from the end. Every Haiku and Sonnet run missed one of them. The budget now grows with the number of
 layouts a request changes. The line "50 more not shown" had been there, and nobody acted on it.
 
+## A result from a tuned task does not travel
+
+After two rounds of improving the briefing on one task, Haiku fixed all 18 dependents in every run. On a
+change by a separate writer it fixed 8 of 11. The misses were kinds of dependent the extractors had never
+been taught, such as user records typed inside a job. Test on a change you did not choose.
+
 ## The author's own questions flatter the router
 
-The engine held 82% of what the author's questions needed and 33% on questions by a writer who had not
-seen it. The rules had learned the author's phrasing. Have someone else write the test before trusting a
+The first router held 82% of what the author's questions needed and 33% on questions by a writer who had
+not seen it. The rules had learned the author's phrasing, and needed a name that most people leave out.
+Matching descriptions brought new questions to 51%. Have someone else write the test before trusting a
 router.
 
-## Strong models close much of the gap
+## Answering more means staying silent less
 
-Opus found nearly every dependent with Grep and Read, even with four changes at once. The engine paid off
-on smaller models, on short requests and in cost. Measure your own model before building one.
+The earlier router stayed silent on four of six questions with no answer in the code. The one that matches
+descriptions says nothing on one. The closest passage to an unanswerable question scores as well as the
+closest passage to a real one, so a similarity cutoff cannot tell them apart.
+
+## Try a better request first
+
+Asking for "whatever else in the code base has to change" took Haiku from 0 to 9 of 11 with no engine at all.
+The engine earns its place where people will not write that sentence, and for files and jobs that share
+no name. Opus found every dependent of the unseen change by itself.
 
 ## Postgres could do all of it here
 

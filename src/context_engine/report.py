@@ -116,6 +116,8 @@ def tables() -> dict[str, str]:
         "stores": table("Arm", retrieval["stores"]),
         "ontology": table("Graph with", retrieval["ontology"]),
         "heldout": table("Arm", _read(RESULTS / "heldout.json")["stores"]),
+        "heldout2": table("Arm", _read(RESULTS / "heldout-2.json")["stores"]),
+        "unseen": demo_table({"unseen": "short", "unseenasked": "as written"}, 11),
         "demo": demo_table({"short": "short", "thorough": "thorough"}, 11),
         "release": demo_table({"release": "short", "releasethorough": "thorough"}, 18),
         "echo": echo_table(),

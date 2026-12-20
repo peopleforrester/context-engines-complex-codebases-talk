@@ -53,5 +53,7 @@
 - [ ] Score each store alone, then the engine.
 - [ ] Run the change several times with and without the engine, on the models you use, worded the way
       people word it.
+- [ ] Test on a change someone else designed, with its dependents listed before the first run.
+- [ ] Compare with the same request plus one sentence asking for the dependents.
 - [ ] Score questions written by someone who has not seen your rules, once, and report that score.
 - [ ] Report the runs where the engine made no difference.

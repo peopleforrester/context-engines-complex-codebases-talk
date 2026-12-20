@@ -21,7 +21,7 @@ from context_engine.ontology import NARROW, load_ontology
 from context_engine.stores.graph import GraphStore
 
 QUESTIONS = ROOT / "measure" / "questions.yaml"
-HELD_OUT = ROOT / "measure" / "heldout.yaml"
+HELD_OUT = ROOT / "measure" / "heldout-2.yaml"
 RESULTS = ROOT / "results"
 TYPES = ("files", "chain", "lookup", "meaning", "aggregate", "unanswerable")
 REPEATS = 5
@@ -220,7 +220,7 @@ def table(title: str, results: dict[str, Any]) -> str:
 
 def held_out() -> int:
     """Score the held-out questions once; a saved score is never replaced."""
-    path = RESULTS / "heldout.json"
+    path = RESULTS / f"{HELD_OUT.stem}.json"
     if path.exists():
         raise FileExistsError(f"{path} holds the first score, which is the one reported")
     questions = load_questions(HELD_OUT)

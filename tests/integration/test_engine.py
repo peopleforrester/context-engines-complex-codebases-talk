@@ -92,3 +92,26 @@ def test_four_changes_in_one_request_keep_the_short_facts_too(engine: Engine) ->
     for place in ("CARDFILE.jcl:85", "XREFFILE.jcl:74", "TCATBALF.jcl:40", "PRTCATBL.jcl:49"):
         assert place in briefing.text, place
     assert len(briefing.text) <= engine.router.budget_characters
+
+
+def test_a_description_stands_in_for_a_missing_name(engine: Engine) -> None:
+    briefing = engine.brief("Which jobs load the disclosure group file?")
+    assert briefing.route.resolved
+    assert "DISCGRP" in briefing.text
+    assert "The request names no artifact" in briefing.text
+
+
+def test_a_description_never_declares_what_a_change_breaks(engine: Engine) -> None:
+    briefing = engine.brief("Change the record that holds sign-on credentials.")
+    assert briefing.route.resolved
+    assert "layout_change" not in [rule.name for rule in briefing.route.rules]
+
+
+def test_a_product_the_code_never_mentions_gets_nothing(engine: Engine) -> None:
+    assert engine.brief("Which Kafka topic does the billing service publish to?").text == ""
+    assert engine.brief("How does the Db2 extract unload transaction types?").text != ""
+
+
+def test_a_question_about_a_named_file_gets_passages_from_that_file(engine: Engine) -> None:
+    text = engine.brief("What does COSGN00C do when the password is wrong?").text
+    assert "Passages of COSGN00C closest to the request:" in text

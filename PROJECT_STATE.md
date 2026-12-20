@@ -21,12 +21,15 @@ data enters this repository.
 - [x] Docs, checklist, CI
 - [x] Rule for questions about files, scored on 38 held-out questions (engine 0.33, text search 0.36)
 - [x] Instruction to fix dependents; harder task with four changes and 18 dependents on three models
+- [x] Router that resolves descriptions, scored on 40 new questions (engine 0.51, text search 0.47)
+- [x] Unseen change with 11 dependents, 50 runs: Haiku 8 with the engine, plain Opus 11
 
 ## Open
 
 - [ ] Dry run of the stage demo by 2027-03-09
 - [ ] Rerun `context-engine demo` on the models current in March 2027
-- [ ] Resolve a description ("the account master") to an artifact before routing: 19 of 32 answerable
-      held-out questions name none. Score it on a new set by another writer; the first set is used up.
-- [ ] Test briefing version 3 on a record change nobody has tuned for
-- [ ] Decide how the talk words its central claim: Opus finds nearly every dependent without the engine
+- [ ] Decide how the talk words its central claim. Supported: a briefing helps small models on short
+      requests. Not supported: Opus misses the dependency, or Haiku with the engine equals Opus.
+- [ ] Teach the extractors the kinds of dependent the unseen change showed: rows typed in a job, records
+      declared again in a program, screen fields. Needs another unseen change to test it.
+- [ ] Send questions about a single fact to text search. Needs a third question set.
