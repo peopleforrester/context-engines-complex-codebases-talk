@@ -1,5 +1,5 @@
 {
- "arm": "engine",
+ "arm": "facts",
  "task": "thorough",
  "asked": "Widen TRAN-MERCHANT-ZIP from PIC X(10) to PIC X(15) in app/cpy/CVTRA05Y.cpy. Keep the record 350 bytes long by shortening the trailing FILLER. Make every other change the repository needs so that nothing that reads or sorts these records breaks. When you are done, list each file you changed and why, and anything you checked and left alone.",
  "model": "claude-opus-5-5",

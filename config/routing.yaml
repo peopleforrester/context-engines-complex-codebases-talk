@@ -26,6 +26,19 @@ rules:
     store: graph
     queries: [layout_impact, reshaped_layouts, field_moves, copybook_users]
     why: "The dependents are several links away in files that never name the copybook."
+    # Printed with the facts. Without it, smaller models listed the dependents and left them broken
+    # (docs/measurement.md). Remove the line to have the engine report and nothing more.
+    advice: "If this request makes the change, every byte position below that it moves is part of the
+      same change. Update each one in this turn, check it, and list any you leave and why."
+
+  - name: file_flow
+    entities: [Program, Job]
+    words: [file, files, dataset, datasets, data, read, reads, reading, write, writes, written,
+            output, outputs, input, inputs, produce, produces, produced, consume, consumes, feed,
+            feeds, creates, created, populates]
+    store: graph
+    queries: [file_flow]
+    why: "Programs and jobs meet at a file; neither one's source names the other."
 
   - name: program_change
     entities: [Program]
@@ -85,7 +98,7 @@ rules:
 
   - name: about
     entities: [Program, Copybook, Field, Job, Procedure, Dataset, Transaction, Table, Mapset]
-    unless: [layout_change, program_change, chain, job_order, dataset_use]
+    unless: [layout_change, file_flow, program_change, chain, job_order, dataset_use]
     store: graph
     queries: [about]
     why: "The request names an artifact without saying what it wants to know."

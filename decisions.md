@@ -49,3 +49,21 @@ takes seconds. Changing the texts or the model recomputes them.
 **Why:** an agent named two index jobs to say they needed no change, and the score counted them.
 **Status:** Permanent for requests that ask for fixes.
 **Do not suggest:** a model as judge of the message; the patch already answers the question.
+
+## 2026-12-20T00:15:45Z · 1.2 · Three tests, fixed before any of them runs
+
+Opus fixed or named all 11 dependents without the engine, so the central claim needs a harder case.
+The tasks, graders, run counts and readings below are committed before the first run. Every run that
+finishes is kept and reported.
+
+1. **Does an instruction turn warnings into fixes?** The briefing for a layout change now says the byte
+   positions are part of the change. Short request, Haiku and Sonnet, five runs each, against the
+   recorded runs that got the facts alone. The instruction stays if more runs fix all 11 on both models.
+2. **Does Opus miss dependents when four record changes arrive together?** Tasks `release` and
+   `releasethorough`, 18 dependents, five runs per model and arm, on Haiku, Sonnet and Opus. The claim
+   "a strong model misses dependents on its own" holds for a wording if at least two of Opus's five plain
+   runs leave a dependent unfixed (thorough), or unfixed and unnamed (short). If not, the talk says that
+   Opus does not need the engine on this codebase.
+3. **Does the new file rule work on questions nobody tuned for?** 38 questions written from the source by
+   a writer with no access to the engine, scored after the rule was committed. The first score is the
+   reported one, whatever is fixed later.

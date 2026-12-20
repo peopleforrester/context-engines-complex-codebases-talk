@@ -7,7 +7,7 @@ import json
 import sys
 
 from context_engine.corpus import ensure_corpus
-from context_engine.demo import TASKS, hook_settings, run_demo
+from context_engine.demo import ARMS, TASKS, hook_settings, run_demo
 from context_engine.echo import run_echo
 from context_engine.engine import Engine
 from context_engine.extract import extract
@@ -73,7 +73,10 @@ def main() -> int:
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("load", help="extract CardDemo and fill the stores")
     commands.add_parser("check", help="check the install, PASS or FAIL per part")
-    commands.add_parser("hook", help="answer one Claude Code hook event from stdin")
+    hook_parser = commands.add_parser("hook", help="answer one Claude Code hook event from stdin")
+    hook_parser.add_argument(
+        "--facts-only", action="store_true", help="state facts, not what to do with them"
+    )
     asking = commands.add_parser("brief", help="print the briefing for a request")
     asking.add_argument("prompt")
     asking.add_argument("--recent", action="append", default=[], help="an earlier message")
@@ -83,6 +86,9 @@ def main() -> int:
     demo.add_argument("--model", default="sonnet")
     demo.add_argument("--task", choices=sorted(TASKS), default="short")
     demo.add_argument("--runs", type=int, default=3)
+    demo.add_argument(
+        "--arms", nargs="+", choices=ARMS, default=["plain", "engine"], help="which arms to run"
+    )
     lanes = commands.add_parser("lanes", help="the same change split among sub-agents")
     lanes.add_argument("--model", default="sonnet")
     lanes.add_argument("--keep-facts", action="store_true", help="leave the facts in the graph")
@@ -104,7 +110,7 @@ def main() -> int:
     if args.command == "measure":
         return measure()
     if args.command == "demo":
-        return run_demo(args.model, args.task, args.runs)
+        return run_demo(args.model, args.task, args.runs, args.arms)
     if args.command == "load":
         return load()
     if args.command == "check":
@@ -112,7 +118,7 @@ def main() -> int:
     if args.command == "hook":
         from context_engine.hooks import main as hook
 
-        hook()
+        hook(advice=not args.facts_only)
         return 0
     return brief(args.prompt, args.recent)
 

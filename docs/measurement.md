@@ -44,17 +44,17 @@ what was fixed. Cells show the median, with the range in parentheses.
 | Wording | Model | Engine | Runs | Fixed, of 11 | Fixed or named, of 11 | Runs with all 11 fixed | Runs with all 11 fixed or named | Turns | Seconds | Cost, $ |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | short | haiku | no | 5 | 0 | 1 | 0 of 5 | 0 of 5 | 5 | 9 (7 to 13) | 0.002 (0.002 to 0.003) |
-| short | haiku | yes | 5 | 0 | 11 (10 to 11) | 0 of 5 | 3 of 5 | 4 | 15 (12 to 18) | 0.003 (0.002 to 0.003) |
+| short | haiku | facts only | 5 | 0 | 11 (10 to 11) | 0 of 5 | 3 of 5 | 4 | 15 (12 to 18) | 0.003 (0.002 to 0.003) |
 | short | sonnet | no | 5 | 0 | 0 | 0 of 5 | 0 of 5 | 4 | 5 (5 to 6) | 0.018 (0.016 to 0.026) |
-| short | sonnet | yes | 5 | 0 (0 to 11) | 11 | 1 of 5 | 5 of 5 | 4 (3 to 30) | 13 (12 to 45) | 0.037 (0.035 to 0.194) |
+| short | sonnet | facts only | 5 | 0 (0 to 11) | 11 | 1 of 5 | 5 of 5 | 4 (3 to 30) | 13 (12 to 45) | 0.037 (0.035 to 0.194) |
 | short | opus | no | 3 | 10 | 11 | 0 of 3 | 3 of 3 | 38 (38 to 49) | 62 (59 to 75) | 0.658 (0.630 to 0.741) |
-| short | opus | yes | 3 | 11 | 11 | 3 of 3 | 3 of 3 | 64 (54 to 68) | 103 (87 to 106) | 1.048 (0.774 to 1.069) |
+| short | opus | facts only | 3 | 11 | 11 | 3 of 3 | 3 of 3 | 64 (54 to 68) | 103 (87 to 106) | 1.048 (0.774 to 1.069) |
 | thorough | haiku | no | 5 | 10 (9 to 11) | 10 (10 to 11) | 2 of 5 | 2 of 5 | 58 (52 to 82) | 185 (168 to 243) | 0.065 (0.045 to 0.151) |
-| thorough | haiku | yes | 5 | 11 | 11 | 5 of 5 | 5 of 5 | 61 (60 to 69) | 202 (179 to 250) | 0.054 (0.049 to 0.175) |
+| thorough | haiku | facts only | 5 | 11 | 11 | 5 of 5 | 5 of 5 | 61 (60 to 69) | 202 (179 to 250) | 0.054 (0.049 to 0.175) |
 | thorough | sonnet | no | 5 | 11 (7 to 11) | 11 (9 to 11) | 3 of 5 | 3 of 5 | 39 (25 to 43) | 68 (56 to 89) | 0.302 (0.227 to 0.440) |
-| thorough | sonnet | yes | 5 | 11 | 11 | 5 of 5 | 5 of 5 | 37 (35 to 43) | 70 (56 to 75) | 0.280 (0.234 to 0.305) |
+| thorough | sonnet | facts only | 5 | 11 | 11 | 5 of 5 | 5 of 5 | 37 (35 to 43) | 70 (56 to 75) | 0.280 (0.234 to 0.305) |
 | thorough | opus | no | 3 | 11 | 11 | 3 of 3 | 3 of 3 | 61 (58 to 70) | 105 (96 to 111) | 1.240 (1.064 to 1.323) |
-| thorough | opus | yes | 3 | 11 | 11 | 3 of 3 | 3 of 3 | 71 (69 to 75) | 115 (110 to 125) | 1.375 (1.275 to 1.409) |
+| thorough | opus | facts only | 3 | 11 | 11 | 3 of 3 | 3 of 3 | 71 (69 to 75) | 115 (110 to 125) | 1.375 (1.275 to 1.409) |
 <!-- end -->
 
 Three runs at a time shared one machine, so read the seconds as rough. The briefing for this change is

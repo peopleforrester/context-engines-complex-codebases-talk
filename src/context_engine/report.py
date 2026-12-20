@@ -16,6 +16,7 @@ RESULTS = ROOT / "results"
 PAGE = ROOT / "docs" / "measurement.md"
 MODELS = ("haiku", "sonnet", "opus")
 TASKS = ("short", "thorough")
+ARMS = {"plain": "no", "facts": "facts only", "engine": "facts and instruction"}
 
 
 def _read(path: Path) -> Any:
@@ -45,14 +46,14 @@ def demo_table() -> str:
     ]  # fmt: skip
     for task in TASKS:
         for model in MODELS:
-            for arm in ("plain", "engine"):
+            for arm, shown in ARMS.items():
                 found = runs[task, model, arm]
                 if not found:
                     continue
                 fixed = sum(r["caught"] == r["of"] for r in found)
                 named = sum(r["caught_or_named"] == r["of"] for r in found)
                 rows.append([
-                    task, model, "yes" if arm == "engine" else "no", str(len(found)),
+                    task, model, shown, str(len(found)),
                     _span([r["caught"] for r in found], ".0f"),
                     _span([r["caught_or_named"] for r in found], ".0f"),
                     f"{fixed} of {len(found)}", f"{named} of {len(found)}",

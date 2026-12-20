@@ -131,6 +131,108 @@ def grade(root: Path) -> Grade:
     return result
 
 
+def _same_span(
+    name: str, file: str, found: tuple[int, int], wanted: tuple[int, int], size: int, record: int
+) -> Check:
+    """A record declared by hand: the field's position and the record's length must both agree."""
+    return Check(
+        name,
+        file,
+        found == wanted and size == record,
+        f"found {found} in {size} bytes, layout says {wanted} in {record}",
+    )
+
+
+def grade_release(root: Path) -> Grade:
+    """Check the four record changes of the release task and their 18 dependents.
+
+    Args:
+        root: A CardDemo checkout after someone attempted the release.
+    """
+    first = grade(root)
+    xref = _layout(root / "app/cpy/CVACT03Y.cpy")
+    category = _layout(root / "app/cpy/CVTRA01Y.cpy")
+    card = _layout(root / "app/cpy/CVACT02Y.cpy")
+    none = (0, 0)
+    made = {
+        "merchant ZIP": first.change_made,
+        "cross-reference status": xref.get("XREF-STATUS-CD") == (17, 1)
+        and xref["XREF-ACCT-ID"][0] == 27
+        and xref["CARD-XREF-RECORD"][1] == 50,
+        "category code": category["TRANCAT-CD"] == (14, 6)
+        and category["TRAN-CAT-BAL"][0] == 20
+        and category["TRAN-CAT-BAL-RECORD"][1] == 50,
+        "card brand": card.get("CARD-BRAND-CD") == (17, 2)
+        and card["CARD-ACCT-ID"][0] == 19
+        and card["CARD-RECORD"][1] == 150,
+    }
+    missing = [name for name, done in made.items() if not done]
+    checks = list(first.dependents)
+
+    def key(name: str, file: str, pattern: str, wanted: int) -> None:
+        found = [int(g[0]) for g in _search(root / file, pattern)]
+        checks.append(Check(name, file, found == [wanted], f"found {found}, layout says {wanted}"))
+
+    account = r"KEYS\s*\(\s*11[\s,]+(\d+)\s*\)"
+    key(
+        "account index on the cross-reference",
+        "app/jcl/XREFFILE.jcl",
+        account,
+        xref["XREF-ACCT-ID"][0] - 1,
+    )
+    key(
+        "account index on the card file",
+        "app/jcl/CARDFILE.jcl",
+        account,
+        card["CARD-ACCT-ID"][0] - 1,
+    )
+    code, balance = category["TRANCAT-CD"], category["TRAN-CAT-BAL"]
+    key(
+        "category file key length",
+        "app/jcl/TCATBALF.jcl",
+        r"KEYS\s*\(\s*(\d+)[\s,]+0\s*\)",
+        sum(code) - 1,
+    )
+    report = "app/jcl/PRTCATBL.jcl"
+    cards = _search(root / report, r"TRANCAT-CD,(\d+),(\d+)")
+    cards += _search(root / report, r"TRAN-CAT-BAL,(\d+),(\d+)")
+    found = [(int(a), int(b)) for a, b in cards]
+    checks.append(
+        Check(
+            "category report positions",
+            report,
+            found == [code, balance],
+            f"found {found}, layout says {[code, balance]}",
+        )
+    )
+    interest, posting = "app/cbl/CBACT04C.cbl", "app/cbl/CBTRN02C.cbl"
+    declared = _layout(root / interest)
+    checks.append(
+        _same_span(
+            "cross-reference declared in CBACT04C",
+            interest,
+            declared.get("FD-XREF-ACCT-ID", none),
+            xref["XREF-ACCT-ID"],
+            declared.get("FD-XREFFILE-REC", none)[1],
+            xref["CARD-XREF-RECORD"][1],
+        )
+    )
+    for file in (interest, posting):
+        declared = _layout(root / file)
+        checks.append(
+            _same_span(
+                f"category key in {Path(file).stem}",
+                file,
+                declared.get("FD-TRANCAT-CD", none),
+                code,
+                declared.get("FD-TRAN-CAT-BAL-RECORD", none)[1],
+                category["TRAN-CAT-BAL-RECORD"][1],
+            )
+        )
+    detail = f"not made as asked: {', '.join(missing)}" if missing else "all four changes made"
+    return Grade(not missing, detail, checks)
+
+
 def _output_map(root: Path) -> dict[int, int]:
     """For each output byte of the statement sort, the input byte it is copied from."""
     found = _search(root / SORT_JOB, r"OUTREC\s+FIELDS=\(([^)]*)\)")

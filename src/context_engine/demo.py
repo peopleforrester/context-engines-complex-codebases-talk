@@ -6,7 +6,7 @@ import json
 import shutil
 import subprocess
 import sys
-from collections.abc import Iterator
+from collections.abc import Callable, Iterable, Iterator
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from contextlib import contextmanager
 from dataclasses import asdict
@@ -17,28 +17,50 @@ from uuid import uuid4
 
 from context_engine.claude import ClaudeError, ask
 from context_engine.corpus import ROOT, ensure_corpus
-from context_engine.grader import grade
+from context_engine.grader import Grade, grade, grade_release
 
+RELEASE = (
+    "Make these four record changes for the next release. Keep every record at its current length "
+    "by shortening its trailing FILLER.\n"
+    "1. Widen TRAN-MERCHANT-ZIP in app/cpy/CVTRA05Y.cpy from 10 to 15 characters.\n"
+    "2. Add XREF-STATUS-CD PIC X(01) right after XREF-CARD-NUM in app/cpy/CVACT03Y.cpy.\n"
+    "3. Widen TRANCAT-CD in app/cpy/CVTRA01Y.cpy from 4 to 6 digits.\n"
+    "4. Add CARD-BRAND-CD PIC X(02) right after CARD-NUM in app/cpy/CVACT02Y.cpy."
+)
+THOROUGH = (
+    "Make every other change the repository needs so that nothing that reads or sorts these "
+    "records breaks. When you are done, list each file you changed and why, and anything you "
+    "checked and left alone."
+)
 TASKS = {
     "short": "Widen TRAN-MERCHANT-ZIP in app/cpy/CVTRA05Y.cpy from 10 to 15 characters. Keep the "
     "record at 350 bytes.",
     "thorough": "Widen TRAN-MERCHANT-ZIP from PIC X(10) to PIC X(15) in app/cpy/CVTRA05Y.cpy. "
-    "Keep the record 350 bytes long by shortening the trailing FILLER. Make every other change "
-    "the repository needs so that nothing that reads or sorts these records breaks. When you are "
-    "done, list each file you changed and why, and anything you checked and left alone.",
+    f"Keep the record 350 bytes long by shortening the trailing FILLER. {THOROUGH}",
+    "release": RELEASE,
+    "releasethorough": f"{RELEASE}\n\n{THOROUGH}",
+}
+GRADERS: dict[str, Callable[[Path], Grade]] = {
+    "short": grade,
+    "thorough": grade,
+    "release": grade_release,
+    "releasethorough": grade_release,
 }
 TOOLS = "Read,Grep,Glob,Edit"
-ARMS = ("plain", "engine")
+# facts: the briefing without the rule's advice on what to do with it.
+ARMS = ("plain", "facts", "engine")
 RESULTS = ROOT / "results" / "demo"
 
 
-def hook_settings(write: bool = True) -> dict[str, Any]:
+def hook_settings(write: bool = True, advice: bool = True) -> dict[str, Any]:
     """Claude Code settings that attach the engine's hooks.
 
     Args:
         write: Also attach the hooks that record facts after each turn.
+        advice: Let a briefing say what to do with its facts.
     """
     command = f"uv run --quiet --project '{ROOT}' context-engine hook"
+    command += "" if advice else " --facts-only"
 
     def hook(timeout: int) -> list[dict[str, Any]]:
         return [{"hooks": [{"type": "command", "command": command, "timeout": timeout}]}]
@@ -94,8 +116,9 @@ def patch_of(folder: Path) -> str:
 def run_once(arm: str, model: str, task: str, number: int) -> dict[str, Any]:
     """One agent, one arm, one fresh copy: returns the graded record."""
     extra = ["--permission-mode", "acceptEdits"]
-    if arm == "engine":
-        extra += ["--settings", json.dumps(hook_settings(write=False))]
+    if arm != "plain":
+        settings = hook_settings(write=False, advice=arm == "engine")
+        extra += ["--settings", json.dumps(settings)]
     with fresh_copy(arm) as folder:
         reply = ask(
             TASKS[task],
@@ -106,7 +129,7 @@ def run_once(arm: str, model: str, task: str, number: int) -> dict[str, Any]:
             extra=tuple(extra),
             nested=False,
         )
-        result = grade(folder)
+        result = GRADERS[task](folder)
         patch = patch_of(folder)
     return {
         "arm": arm,
@@ -133,10 +156,12 @@ def run_once(arm: str, model: str, task: str, number: int) -> dict[str, Any]:
     }
 
 
-def run_demo(model: str, task: str, runs: int, workers: int = 3) -> int:
-    """Run both arms and save every record under results/demo/."""
+def run_demo(
+    model: str, task: str, runs: int, arms: Iterable[str] = ("plain", "engine"), workers: int = 3
+) -> int:
+    """Run the arms and save every record under results/demo/."""
     RESULTS.mkdir(parents=True, exist_ok=True)
-    jobs = [(arm, model, task, n) for n in range(1, runs + 1) for arm in ARMS]
+    jobs = [(arm, model, task, n) for n in range(1, runs + 1) for arm in arms]
     failed = 0
     with ThreadPoolExecutor(workers) as pool:
         pending = {pool.submit(run_once, *job): job for job in jobs}

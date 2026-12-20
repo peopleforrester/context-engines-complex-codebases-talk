@@ -67,3 +67,19 @@ def test_counts_come_from_tables(engine: Engine) -> None:
 def test_chain_queries_run_on_sql_too(loaded: None) -> None:
     with Engine(chains="sql") as sql, Engine() as graph:
         assert sql.brief(CHANGE).text == graph.brief(CHANGE).text
+
+
+def test_a_file_question_lists_who_is_on_the_other_side(engine: Engine) -> None:
+    text = engine.brief("Which jobs read the files that CBTRN02C writes?").text
+    first = next(row for row in text.splitlines() if row.startswith("- "))
+    assert first.startswith("- writes ")
+    written = [row for row in text.splitlines() if "TCATBALF.VSAM.KSDS" in row and "writes" in row]
+    assert "INTCALC" in written[0] and "PRTCATBL" in written[0]
+
+
+def test_a_layout_briefing_asks_for_the_fixes_unless_told_not_to(engine: Engine) -> None:
+    advised, plain = engine.brief(CHANGE), engine.brief(CHANGE, advice=False)
+    assert advised.route.rules[0].advice
+    assert advised.route.rules[0].advice in advised.text
+    assert advised.route.rules[0].advice not in plain.text
+    assert "advice" not in engine.brief("Tell me about CBSTM03A").text

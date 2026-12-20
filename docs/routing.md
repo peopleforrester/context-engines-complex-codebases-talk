@@ -10,6 +10,7 @@ fills in the order below.
 | Rule | Fires for | Store | Reason |
 |---|---|---|---|
 | `layout_change` | a change to a field or copybook | graph | Dependents are several links away in files that never name the copybook |
+| `file_flow` | a program or job and its files | graph | Programs and jobs meet at a file; neither one's source names the other |
 | `program_change` | a change to a program, or a question about its callers | graph | Callers of callers, menus, transactions and jobs are a walk of unknown depth |
 | `chain` | how two named artifacts connect | graph | The request gives both ends and asks for the middle |
 | `job_order` | what runs before or after a job | graph | Schedule conditions chain from job to job |

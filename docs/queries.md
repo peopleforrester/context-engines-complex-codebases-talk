@@ -16,6 +16,7 @@ asked of tables, a SQL twin under [queries/sql](../queries/sql). Integration tes
 | `copybook_users` | Which programs include a copybook |
 | `program_impact` | Which callers, menus, transactions, steps and jobs reach a program |
 | `dataset_use` | Which programs and steps read, write, define or copy a file |
+| `file_flow` | For each file a program or job uses, who else reads or writes it |
 | `job_order` | Which jobs run before and after a job, and in which schedule |
 | `path_between` | The shortest chain between two artifacts |
 | `about` | One artifact and its direct links |

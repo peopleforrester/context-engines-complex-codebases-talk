@@ -58,6 +58,9 @@ TWINS: list[tuple[str, dict[str, Any]]] = [
     ("program_impact", {"program": "CSUTLDTC"}),
     ("program_impact", {"program": "COTRN01C"}),
     ("dataset_use", {"dataset": TRANSACT}),
+    ("file_flow", {"subject": "Program:CBTRN02C"}),
+    ("file_flow", {"subject": "Program:CBSTM03B"}),
+    ("file_flow", {"subject": "Job:COMBTRAN"}),
     ("count_by_kind", {"kind": "Job"}),
     ("rank_by_links", {"kind": "Copybook", "relation": "COPIES", "limit": 8}),
     ("rank_by_size", {"kind": "Program", "limit": 5}),
@@ -103,3 +106,16 @@ def test_aggregates(stores: tuple[GraphStore, TableStore]) -> None:
     assert top[0]["total"] >= top[1]["total"] >= top[2]["total"]
     assert tables.run("rank_by_size", kind="Program", limit=1)[0]["name"] == "COACTUPC"
     assert tables.run("unused", kind="Copybook", relation="COPIES")
+
+
+def test_file_flow_names_the_jobs_on_the_other_side_of_a_file(
+    stores: tuple[GraphStore, TableStore],
+) -> None:
+    rows = stores[0].run("file_flow", subject="Program:CBTRN02C")
+    readers = {
+        r["other"]
+        for r in rows
+        if r["use"] == "WRITES" and r["other_use"] == "READS" and r["other_kind"] == "Job"
+    }
+    assert {"CREASTMT", "TRANBKP", "TRANREPT", "INTCALC", "PRTCATBL"} <= readers
+    assert "POSTTRAN" not in readers, "POSTTRAN is the job that runs CBTRN02C"

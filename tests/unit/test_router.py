@@ -53,6 +53,8 @@ def test_a_kind_word_next_to_a_name_settles_which_one(router: Router) -> None:
         ("Where is WS-REJECT-COUNT set?", ["literal"]),
         ("How is interest worked out for an account?", ["meaning"]),
         ("Tell me about CBSTM03A", ["about"]),
+        ("Which jobs read the files that CBTRN02C writes?", ["file_flow"]),
+        ("What consumes the output of the job INTCALC?", ["file_flow"]),
         ("Thanks, that looks good", []),
     ],
 )

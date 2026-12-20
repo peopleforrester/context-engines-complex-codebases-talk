@@ -1,5 +1,5 @@
 {
- "arm": "engine",
+ "arm": "facts",
  "task": "short",
  "asked": "Widen TRAN-MERCHANT-ZIP in app/cpy/CVTRA05Y.cpy from 10 to 15 characters. Keep the record at 350 bytes.",
  "model": "claude-opus-5-5",

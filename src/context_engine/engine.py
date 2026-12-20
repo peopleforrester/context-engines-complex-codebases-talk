@@ -97,9 +97,20 @@ class Engine:
         return store.run(name, **params)
 
     def brief(
-        self, prompt: str, recent: Iterable[str] = (), budget_tokens: int | None = None
+        self,
+        prompt: str,
+        recent: Iterable[str] = (),
+        budget_tokens: int | None = None,
+        advice: bool = True,
     ) -> Briefing:
-        """Write the briefing for a prompt; the text is empty when no rule applies."""
+        """Write the briefing for a prompt; the text is empty when no rule applies.
+
+        Args:
+            prompt: The request.
+            recent: Earlier messages, oldest first, for a follow-up that names nothing.
+            budget_tokens: Replaces the budget in config/routing.yaml.
+            advice: Also print what a rule says to do with its facts.
+        """
         started = time.perf_counter()
         route = self.router.route(prompt, recent)
         sections: list[Section] = []
@@ -116,7 +127,8 @@ class Engine:
                 stores += [store] if store not in stores else []
         if route.entities and {"graph", "sql"} & self.allowed:
             sections += self._recorded(route.entities)
-        text = self._render(route, sections, budget_tokens or self.router.budget_tokens)
+        told = [r.advice for r in route.rules if r.advice] if advice else []
+        text = self._render(route, sections, told, budget_tokens or self.router.budget_tokens)
         return Briefing(text, route, stores, (time.perf_counter() - started) * 1000)
 
     def _answer(self, name: str, rule: Rule, route: Route) -> list[Section]:
@@ -125,6 +137,7 @@ class Engine:
             "reshaped_layouts": self._reshaped_layouts,
             "field_moves": self._field_moves,
             "copybook_users": self._copybook_users,
+            "file_flow": self._file_flow,
             "program_impact": self._program_impact,
             "path_between": self._path_between,
             "job_order": self._job_order,
@@ -138,7 +151,7 @@ class Engine:
         }
         return answers[name](rule, route)
 
-    def _render(self, route: Route, sections: list[Section], budget: int) -> str:
+    def _render(self, route: Route, sections: list[Section], advice: list[str], budget: int) -> str:
         """Fill the budget from the top; whole lines only, with a count of what was left out."""
         if not sections:
             return ""
@@ -146,7 +159,8 @@ class Engine:
         out = [
             "Dependency facts for this request"
             + (f" ({subject})" if subject else "")
-            + ", read from the repository just now:"
+            + ", read from the repository just now:",
+            *advice,
         ]
         reserve = 60
 
@@ -169,7 +183,7 @@ class Engine:
                 kept += 1
         if hidden:
             out.append(f"({hidden} more not shown; the budget is spent.)")
-        return "\n".join(out) if len(out) > 1 else ""
+        return "\n".join(out) if len(out) > 1 + len(advice) else ""
 
     # Layout changes
 
@@ -249,6 +263,26 @@ class Engine:
         return out
 
     # Other chains
+
+    def _file_flow(self, rule: Rule, route: Route) -> list[Section]:
+        """One line per file the subject touches, with everyone on the other side of it."""
+        out = []
+        for entity in (e for e in route.entities if e.kind in ("Program", "Job")):
+            files: dict[tuple[str, str], dict[str, list[str]]] = {}
+            for r in self.chain("file_flow", subject=entity.id):
+                line = f"- {self._meaning_of(r['use'])} {short(r['dataset'])}"
+                others = files.setdefault((line, f"({r['file']}:{r['line']})"), {})
+                if r["other"]:
+                    who = f"{r['other_kind'].lower()} {r['other']}"
+                    others.setdefault(self._meaning_of(r["other_use"]), []).append(who)
+            lines = [
+                line
+                + "".join(f"; {use} it too: {', '.join(who)}" for use, who in others.items())
+                + f" {cited}"
+                for (line, cited), others in files.items()
+            ]
+            out.append(Section(f"Files of {entity.name}, and who else uses each one:", lines))
+        return out
 
     def _program_impact(self, rule: Rule, route: Route) -> list[Section]:
         out = []

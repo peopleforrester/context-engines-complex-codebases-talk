@@ -42,6 +42,7 @@ class Rule:
     unless: tuple[str, ...]
     at_least: int
     minimum_score: float
+    advice: str = ""
 
 
 @dataclass
@@ -77,6 +78,7 @@ class Router:
                 tuple(r.get("unless", ())),
                 r.get("at_least", 1),
                 float(r.get("minimum_score", 0)),
+                r.get("advice", ""),
             )
             for r in raw["rules"]
         ]

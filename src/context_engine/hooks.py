@@ -65,7 +65,7 @@ def _context(name: str, text: str) -> dict[str, Any] | None:
     return {"hookSpecificOutput": {"hookEventName": name, "additionalContext": text}}
 
 
-def prompt_submit(event: Event) -> dict[str, Any] | None:
+def prompt_submit(event: Event, advice: bool = True) -> dict[str, Any] | None:
     """Read path: brief the turn, and remember what it was told for the write path."""
     recent = [
         m
@@ -73,7 +73,7 @@ def prompt_submit(event: Event) -> dict[str, Any] | None:
         if m != event["prompt"]
     ]
     with Engine() as engine:
-        briefing = engine.brief(event["prompt"], recent)
+        briefing = engine.brief(event["prompt"], recent, advice=advice)
     _state_file(event).write_text(json.dumps({"prompt": event["prompt"], "text": briefing.text}))
     _log(
         {
@@ -158,14 +158,18 @@ HANDLERS = {
 }
 
 
-def main() -> None:
+def main(advice: bool = True) -> None:
     """Read one hook event from stdin and answer it.
+
+    Args:
+        advice: Let a briefing say what to do with its facts. The measurement turns this off.
 
     An error exits with status 1, which Claude Code shows to the user without blocking the turn.
     """
     if os.environ.get(NESTED):
         return
     event = json.load(sys.stdin)
-    answer = HANDLERS[event["hook_event_name"]](event)
+    name = event["hook_event_name"]
+    answer = prompt_submit(event, advice) if name == "UserPromptSubmit" else HANDLERS[name](event)
     if answer:
         print(json.dumps(answer))
