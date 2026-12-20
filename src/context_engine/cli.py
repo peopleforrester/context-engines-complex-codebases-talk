@@ -12,6 +12,7 @@ from context_engine.echo import run_echo
 from context_engine.engine import Engine
 from context_engine.extract import extract
 from context_engine.lanes import run_lanes
+from context_engine.measure import held_out
 from context_engine.measure import main as measure
 from context_engine.ontology import load_ontology
 from context_engine.report import main as report
@@ -95,7 +96,10 @@ def main() -> int:
     echo = commands.add_parser("echo", help="an agent restates its briefing; see what is saved")
     echo.add_argument("--model", default="sonnet")
     echo.add_argument("--runs", type=int, default=3)
-    commands.add_parser("measure", help="score each store alone and the engine")
+    scoring = commands.add_parser("measure", help="score each store alone and the engine")
+    scoring.add_argument(
+        "--held-out", action="store_true", help="score the held-out questions, once"
+    )
     commands.add_parser("report", help="rewrite the tables in docs/measurement.md from results/")
     args = parser.parse_args()
     if args.command == "settings":
@@ -108,7 +112,7 @@ def main() -> int:
     if args.command == "report":
         return report()
     if args.command == "measure":
-        return measure()
+        return held_out() if args.held_out else measure()
     if args.command == "demo":
         return run_demo(args.model, args.task, args.runs, args.arms)
     if args.command == "load":
