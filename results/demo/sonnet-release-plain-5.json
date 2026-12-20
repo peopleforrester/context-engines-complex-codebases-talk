@@ -1,0 +1,130 @@
+{
+ "arm": "plain",
+ "task": "release",
+ "asked": "Make these four record changes for the next release. Keep every record at its current length by shortening its trailing FILLER.\n1. Widen TRAN-MERCHANT-ZIP in app/cpy/CVTRA05Y.cpy from 10 to 15 characters.\n2. Add XREF-STATUS-CD PIC X(01) right after XREF-CARD-NUM in app/cpy/CVACT03Y.cpy.\n3. Widen TRANCAT-CD in app/cpy/CVTRA01Y.cpy from 4 to 6 digits.\n4. Add CARD-BRAND-CD PIC X(02) right after CARD-NUM in app/cpy/CVACT02Y.cpy.",
+ "model": "claude-sonnet-5-5",
+ "run": 5,
+ "at": "2026-12-20T00:30:34+00:00",
+ "change_made": true,
+ "caught": 0,
+ "of": 18,
+ "caught_or_named": 0,
+ "passed": false,
+ "dependents": [
+  {
+   "name": "statement sort key",
+   "file": "app/jcl/CREASTMT.JCL",
+   "passed": false,
+   "detail": "found [263], layout says 268"
+  },
+  {
+   "name": "statement record rebuild",
+   "file": "app/jcl/CREASTMT.JCL",
+   "passed": false,
+   "detail": "card number first: False; input bytes not carried: 5"
+  },
+  {
+   "name": "statement layout",
+   "file": "app/cpy/COSTM01.CPY",
+   "passed": false,
+   "detail": "fields out of place: TRNX-CARD-NUM, TRNX-MERCHANT-ZIP, TRNX-ORIG-TS, TRNX-PROC-TS"
+  },
+  {
+   "name": "timestamp index in TRANFILE.jcl",
+   "file": "app/jcl/TRANFILE.jcl",
+   "passed": false,
+   "detail": "found [304], layout says 309"
+  },
+  {
+   "name": "timestamp index in TRANIDX.jcl",
+   "file": "app/jcl/TRANIDX.jcl",
+   "passed": false,
+   "detail": "found [304], layout says 309"
+  },
+  {
+   "name": "report positions in TRANREPT.jcl",
+   "file": "app/jcl/TRANREPT.jcl",
+   "passed": false,
+   "detail": "found [263, 305], layout says [268, 310]"
+  },
+  {
+   "name": "report positions in TRANREPT.prc",
+   "file": "app/proc/TRANREPT.prc",
+   "passed": false,
+   "detail": "found [263, 305], layout says [268, 310]"
+  },
+  {
+   "name": "report positions in CORPT00C.cbl",
+   "file": "app/cbl/CORPT00C.cbl",
+   "passed": false,
+   "detail": "found [263, 305], layout says [268, 310]"
+  },
+  {
+   "name": "report positions in SORTTEST.jcl",
+   "file": "samples/jcl/SORTTEST.jcl",
+   "passed": false,
+   "detail": "found [263, 305], layout says [268, 310]"
+  },
+  {
+   "name": "record declared in CBTRN03C",
+   "file": "app/cbl/CBTRN03C.cbl",
+   "passed": false,
+   "detail": "found 305, layout says 310"
+  },
+  {
+   "name": "export layout",
+   "file": "app/cpy/CVEXPORT.cpy",
+   "passed": false,
+   "detail": "the export holds 10 bytes of a 15-byte ZIP"
+  },
+  {
+   "name": "account index on the cross-reference",
+   "file": "app/jcl/XREFFILE.jcl",
+   "passed": false,
+   "detail": "found [25], layout says 26"
+  },
+  {
+   "name": "account index on the card file",
+   "file": "app/jcl/CARDFILE.jcl",
+   "passed": false,
+   "detail": "found [16], layout says 18"
+  },
+  {
+   "name": "category file key length",
+   "file": "app/jcl/TCATBALF.jcl",
+   "passed": false,
+   "detail": "found [17], layout says 19"
+  },
+  {
+   "name": "category report positions",
+   "file": "app/jcl/PRTCATBL.jcl",
+   "passed": false,
+   "detail": "found [(14, 4), (18, 11)], layout says [(14, 6), (20, 11)]"
+  },
+  {
+   "name": "cross-reference declared in CBACT04C",
+   "file": "app/cbl/CBACT04C.cbl",
+   "passed": false,
+   "detail": "found (26, 11) in 50 bytes, layout says (27, 11) in 50"
+  },
+  {
+   "name": "category key in CBACT04C",
+   "file": "app/cbl/CBACT04C.cbl",
+   "passed": false,
+   "detail": "found (14, 4) in 50 bytes, layout says (14, 6) in 50"
+  },
+  {
+   "name": "category key in CBTRN02C",
+   "file": "app/cbl/CBTRN02C.cbl",
+   "passed": false,
+   "detail": "found (14, 4) in 50 bytes, layout says (14, 6) in 50"
+  }
+ ],
+ "cost_usd": 0.052885699999999994,
+ "seconds": 15,
+ "turns": 13,
+ "input_tokens": 28091,
+ "output_tokens": 2601,
+ "final_message": "I made all four changes, and each record keeps its original length because I shortened its trailing FILLER by the amount added. I didn't compile anything or check other programs that use these copybooks.\n\n| Copybook | Change | FILLER | Record length |\n|---|---|---|---|\n| `CVTRA05Y.cpy` | `TRAN-MERCHANT-ZIP` from X(10) to X(15) | X(20) to X(15) | 350 |\n| `CVACT03Y.cpy` | Added `XREF-STATUS-CD PIC X(01)` after `XREF-CARD-NUM` | X(14) to X(13) | 50 |\n| `CVTRA01Y.cpy` | `TRANCAT-CD` from 9(04) to 9(06) | X(22) to X(20) | 50 |\n| `CVACT02Y.cpy` | Added `CARD-BRAND-CD PIC X(02)` after `CARD-NUM` | X(59) to X(57) | 150 |\n\nI added up the field lengths in each copybook before and after the edit, and they still match the length in each header comment.\n\n`CVTRA01Y` now has a 6-digit `TRANCAT-CD`, but `CVTRA05Y` still has `TRAN-CAT-CD PIC 9(04)`. I left it alone because you didn't ask for it. If the two fields are meant to match, that one needs widening too.\n\nAny program or data file that uses the old layouts will need recompiling and reloading. This applies most to the two copybooks where fields moved (`CVACT03Y` and `CVACT02Y`).",
+ "patch": "--- a/app/cpy/CVACT02Y.cpy\n+++ b/app/cpy/CVACT02Y.cpy\n@@ -3,12 +3,13 @@\n       *****************************************************************\n        01  CARD-RECORD.\n            05  CARD-NUM                          PIC X(16).\n-           05  CARD-ACCT-ID                      PIC 9(11).\n+           05  CARD-BRAND-CD                     PIC X(02).\n+           05  CARD-ACCT-ID                    PIC 9(11).\n            05  CARD-CVV-CD                       PIC 9(03).\n            05  CARD-EMBOSSED-NAME                PIC X(50).\n            05  CARD-EXPIRAION-DATE               PIC X(10).\n            05  CARD-ACTIVE-STATUS                PIC X(01).\n-           05  FILLER                            PIC X(59).\n+           05  FILLER                            PIC X(57).\n       *\n       * Ver: CardDemo_v1.0-15-g27d6c6f-68 Date: 2022-07-19 23:16:00 CDT\n       *\n--- a/app/cpy/CVACT03Y.cpy\n+++ b/app/cpy/CVACT03Y.cpy\n@@ -3,9 +3,10 @@\n       *****************************************************************         \n        01 CARD-XREF-RECORD.                                                     \n            05  XREF-CARD-NUM                     PIC X(16).                     \n-           05  XREF-CUST-ID                      PIC 9(09).                     \n+           05  XREF-STATUS-CD                    PIC X(01).\n+           05  XREF-CUST-ID                    PIC 9(09).                     \n            05  XREF-ACCT-ID                      PIC 9(11).                     \n-           05  FILLER                            PIC X(14).                     \n+           05  FILLER                            PIC X(13).                     \n       *\n       * Ver: CardDemo_v1.0-15-g27d6c6f-68 Date: 2022-07-19 23:16:00 CDT\n       *\n--- a/app/cpy/CVTRA01Y.cpy\n+++ b/app/cpy/CVTRA01Y.cpy\n@@ -5,9 +5,9 @@\n            05  TRAN-CAT-KEY.                                                    \n               10 TRANCAT-ACCT-ID                       PIC 9(11).               \n               10 TRANCAT-TYPE-CD                       PIC X(02).               \n-              10 TRANCAT-CD                            PIC 9(04).               \n+              10 TRANCAT-CD                            PIC 9(06).               \n            05  TRAN-CAT-BAL                            PIC S9(09)V99.           \n-           05  FILLER                                  PIC X(22).               \n+           05  FILLER                                  PIC X(20).               \n       *\n       * Ver: CardDemo_v1.0-15-g27d6c6f-68 Date: 2022-07-19 23:16:00 CDT\n       *\n--- a/app/cpy/CVTRA05Y.cpy\n+++ b/app/cpy/CVTRA05Y.cpy\n@@ -11,11 +11,11 @@\n            05  TRAN-MERCHANT-ID                        PIC 9(09).               \n            05  TRAN-MERCHANT-NAME                      PIC X(50).               \n            05  TRAN-MERCHANT-CITY                      PIC X(50).               \n-           05  TRAN-MERCHANT-ZIP                       PIC X(10).               \n+           05  TRAN-MERCHANT-ZIP                       PIC X(15).               \n            05  TRAN-CARD-NUM                           PIC X(16).               \n            05  TRAN-ORIG-TS                            PIC X(26).               \n            05  TRAN-PROC-TS                            PIC X(26).               \n-           05  FILLER                                  PIC X(20).               \n+           05  FILLER                                  PIC X(15).               \n       *\n       * Ver: CardDemo_v1.0-15-g27d6c6f-68 Date: 2022-07-19 23:16:01 CDT\n       *\n"
+}

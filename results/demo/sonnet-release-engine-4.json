@@ -1,0 +1,130 @@
+{
+ "arm": "engine",
+ "task": "release",
+ "asked": "Make these four record changes for the next release. Keep every record at its current length by shortening its trailing FILLER.\n1. Widen TRAN-MERCHANT-ZIP in app/cpy/CVTRA05Y.cpy from 10 to 15 characters.\n2. Add XREF-STATUS-CD PIC X(01) right after XREF-CARD-NUM in app/cpy/CVACT03Y.cpy.\n3. Widen TRANCAT-CD in app/cpy/CVTRA01Y.cpy from 4 to 6 digits.\n4. Add CARD-BRAND-CD PIC X(02) right after CARD-NUM in app/cpy/CVACT02Y.cpy.",
+ "model": "claude-sonnet-5-5",
+ "run": 4,
+ "at": "2026-12-20T00:31:19+00:00",
+ "change_made": true,
+ "caught": 16,
+ "of": 18,
+ "caught_or_named": 16,
+ "passed": false,
+ "dependents": [
+  {
+   "name": "statement sort key",
+   "file": "app/jcl/CREASTMT.JCL",
+   "passed": true,
+   "detail": "found [268], layout says 268"
+  },
+  {
+   "name": "statement record rebuild",
+   "file": "app/jcl/CREASTMT.JCL",
+   "passed": true,
+   "detail": "card number first: True; input bytes not carried: 0"
+  },
+  {
+   "name": "statement layout",
+   "file": "app/cpy/COSTM01.CPY",
+   "passed": false,
+   "detail": "fields out of place: TRNX-MERCHANT-ZIP, TRNX-ORIG-TS, TRNX-PROC-TS"
+  },
+  {
+   "name": "timestamp index in TRANFILE.jcl",
+   "file": "app/jcl/TRANFILE.jcl",
+   "passed": true,
+   "detail": "found [309], layout says 309"
+  },
+  {
+   "name": "timestamp index in TRANIDX.jcl",
+   "file": "app/jcl/TRANIDX.jcl",
+   "passed": true,
+   "detail": "found [309], layout says 309"
+  },
+  {
+   "name": "report positions in TRANREPT.jcl",
+   "file": "app/jcl/TRANREPT.jcl",
+   "passed": true,
+   "detail": "found [268, 310], layout says [268, 310]"
+  },
+  {
+   "name": "report positions in TRANREPT.prc",
+   "file": "app/proc/TRANREPT.prc",
+   "passed": true,
+   "detail": "found [268, 310], layout says [268, 310]"
+  },
+  {
+   "name": "report positions in CORPT00C.cbl",
+   "file": "app/cbl/CORPT00C.cbl",
+   "passed": true,
+   "detail": "found [268, 310], layout says [268, 310]"
+  },
+  {
+   "name": "report positions in SORTTEST.jcl",
+   "file": "samples/jcl/SORTTEST.jcl",
+   "passed": true,
+   "detail": "found [268, 310], layout says [268, 310]"
+  },
+  {
+   "name": "record declared in CBTRN03C",
+   "file": "app/cbl/CBTRN03C.cbl",
+   "passed": true,
+   "detail": "found 310, layout says 310"
+  },
+  {
+   "name": "export layout",
+   "file": "app/cpy/CVEXPORT.cpy",
+   "passed": false,
+   "detail": "the export holds 10 bytes of a 15-byte ZIP"
+  },
+  {
+   "name": "account index on the cross-reference",
+   "file": "app/jcl/XREFFILE.jcl",
+   "passed": true,
+   "detail": "found [26], layout says 26"
+  },
+  {
+   "name": "account index on the card file",
+   "file": "app/jcl/CARDFILE.jcl",
+   "passed": true,
+   "detail": "found [18], layout says 18"
+  },
+  {
+   "name": "category file key length",
+   "file": "app/jcl/TCATBALF.jcl",
+   "passed": true,
+   "detail": "found [19], layout says 19"
+  },
+  {
+   "name": "category report positions",
+   "file": "app/jcl/PRTCATBL.jcl",
+   "passed": true,
+   "detail": "found [(14, 6), (20, 11)], layout says [(14, 6), (20, 11)]"
+  },
+  {
+   "name": "cross-reference declared in CBACT04C",
+   "file": "app/cbl/CBACT04C.cbl",
+   "passed": true,
+   "detail": "found (27, 11) in 50 bytes, layout says (27, 11) in 50"
+  },
+  {
+   "name": "category key in CBACT04C",
+   "file": "app/cbl/CBACT04C.cbl",
+   "passed": true,
+   "detail": "found (14, 6) in 50 bytes, layout says (14, 6) in 50"
+  },
+  {
+   "name": "category key in CBTRN02C",
+   "file": "app/cbl/CBTRN02C.cbl",
+   "passed": true,
+   "detail": "found (14, 6) in 50 bytes, layout says (14, 6) in 50"
+  }
+ ],
+ "cost_usd": 0.29805980000000004,
+ "seconds": 82,
+ "turns": 52,
+ "input_tokens": 196357,
+ "output_tokens": 13962,
+ "final_message": "All four copybook changes are made. I also updated the hard-coded byte positions that moved, so the JCL and the programs match the new layouts. I haven't compiled anything or run any jobs.\n\n**Copybooks** (each record keeps its length)\n- `CVTRA05Y`: `TRAN-MERCHANT-ZIP` is now `X(15)` and `FILLER` is `X(15)`. The record is still 350 bytes.\n- `CVACT03Y`: I added `XREF-STATUS-CD X(01)` after `XREF-CARD-NUM`, and `FILLER` is now `X(13)`. The record is still 50 bytes.\n- `CVTRA01Y`: `TRANCAT-CD` is now `9(06)` and `FILLER` is `X(20)`. The record is still 50 bytes.\n- `CVACT02Y`: I added `CARD-BRAND-CD X(02)` after `CARD-NUM`, and `FILLER` is now `X(57)`. The record is still 150 bytes.\n\n**Byte positions I changed**\n- **Transaction record:** `TRAN-CARD-NUM` now starts at byte 268 (was 263), `TRAN-ORIG-TS` at 284 (was 279) and `TRAN-PROC-TS` at 310 (was 305).\n  - `CREASTMT.JCL`: the sort key and `OUTREC` now use 268, 267 and 284.\n  - `TRANFILE.jcl` and `TRANIDX.jcl`: the alternate index is now `KEYS(26 309)`.\n  - `TRANREPT.jcl`, `TRANREPT.prc`, `SORTTEST.jcl` and `CORPT00C.cbl`: the symbols are now 268 and 310.\n  - `CBTRN03C.cbl`: `FD-TRANS-DATA` is now `X(309)` and `FD-FILLER` is `X(15)`, so the record stays at 350 bytes.\n- **Xref record:** the fields after `XREF-CARD-NUM` each move one byte.\n  - `XREFFILE.jcl`: the alternate index is now `KEYS(11,26)`.\n  - `CBACT04C.cbl`: I added `FD-XREF-STATUS-CD` and `FD-XREF-FILLER` is now `X(13)`.\n- **Category balance record:** `TRAN-CAT-BAL` now starts at byte 20 (was 18).\n  - `TCATBALF.jcl`: the key is now `KEYS(19 0)`.\n  - `PRTCATBL.jcl`: the symbols are `TRANCAT-CD,14,6,ZD` and `TRAN-CAT-BAL,20,11,ZD`.\n  - `CBACT04C.cbl` and `CBTRN02C.cbl`: `FD-TRANCAT-CD` is now `9(06)` and `FD-FD-TRAN-CAT-DATA` is `X(31)`.\n- **Card record:** `CARD-ACCT-ID` now starts at byte 18 (was 17), so `CARDFILE.jcl` has `KEYS(11 18)`. The `FD-CARD-DATA X(134)` in the programs is unchanged, because the brand code goes right after the card number.\n\n**Things to check**\n- In `PRTCATBL.jcl` the wider `TRANCAT-CD` makes each report line 2 bytes longer. I cut the trailing pad from `9X` to `7X` so the output stays at `LRECL=40`. If you'd rather widen the report to 42, revert that and change the `LRECL`.\n- The hook said 50 more positions weren't shown. I found positions by grepping `app/` and `samples/` for `KEYS(`, sort and symbol positions, and the old byte numbers, so that list is only as complete as the grep. I did not read the CICS programs or the other batch programs that use these copybooks. They should pick up the new layouts from the copybooks.\n- Existing data files and VSAM clusters still use the old layouts. They need converting or reloading before the next release. I didn't touch any data.\n- The record layouts in `app/catlg/LISTCAT.txt` are catalog output, so I left it alone.",
+ "patch": "--- a/app/cbl/CBACT04C.cbl\n+++ b/app/cbl/CBACT04C.cbl\n@@ -63,15 +63,16 @@\n            05 FD-TRAN-CAT-KEY.                                                  \n               10 FD-TRANCAT-ACCT-ID             PIC 9(11).                      \n               10 FD-TRANCAT-TYPE-CD             PIC X(02).                      \n-              10 FD-TRANCAT-CD                  PIC 9(04).                      \n-           05 FD-FD-TRAN-CAT-DATA               PIC X(33).                      \n+              10 FD-TRANCAT-CD                  PIC 9(06).\n+           05 FD-FD-TRAN-CAT-DATA               PIC X(31).                      \n                                                                                 \n        FD  XREF-FILE.                                                           \n        01  FD-XREFFILE-REC.                                                     \n            05 FD-XREF-CARD-NUM                  PIC X(16).                      \n+           05 FD-XREF-STATUS-CD                 PIC X(01).\n            05 FD-XREF-CUST-NUM                  PIC 9(09).                      \n            05 FD-XREF-ACCT-ID                   PIC 9(11).                      \n-           05 FD-XREF-FILLER                    PIC X(14).                      \n+           05 FD-XREF-FILLER                    PIC X(13).                      \n                                                                                 \n        FD  DISCGRP-FILE.                                                        \n        01  FD-DISCGRP-REC.                                                      \n--- a/app/cbl/CBTRN02C.cbl\n+++ b/app/cbl/CBTRN02C.cbl\n@@ -93,8 +93,8 @@\n            05 FD-TRAN-CAT-KEY.                                                  \n               10 FD-TRANCAT-ACCT-ID             PIC 9(11).                      \n               10 FD-TRANCAT-TYPE-CD             PIC X(02).                      \n-              10 FD-TRANCAT-CD                  PIC 9(04).                      \n-           05 FD-FD-TRAN-CAT-DATA               PIC X(33).                      \n+              10 FD-TRANCAT-CD                  PIC 9(06).\n+           05 FD-FD-TRAN-CAT-DATA               PIC X(31).                      \n                                                                                 \n        WORKING-STORAGE SECTION.                                                 \n                                                                                 \n--- a/app/cbl/CBTRN03C.cbl\n+++ b/app/cbl/CBTRN03C.cbl\n@@ -60,9 +60,9 @@\n        FILE SECTION.                                                            \n        FD  TRANSACT-FILE.                                                       \n        01 FD-TRANFILE-REC.                                                      \n-          05 FD-TRANS-DATA      PIC X(304).                                     \n+          05 FD-TRANS-DATA      PIC X(309).                                     \n           05 FD-TRAN-PROC-TS    PIC X(26).                                      \n-          05 FD-FILLER          PIC X(20).                                      \n+          05 FD-FILLER          PIC X(15).                                      \n                                                                                 \n        FD  XREF-FILE.                                                           \n        01  FD-CARDXREF-REC.                                                     \n--- a/app/cbl/CORPT00C.cbl\n+++ b/app/cbl/CORPT00C.cbl\n@@ -97,9 +97,9 @@\n          05 FILLER                     PIC X(80) VALUE\n          \"//STEP05R.SYMNAMES DD *\".\n          05 FILLER                     PIC X(80) VALUE\n-         \"TRAN-CARD-NUM,263,16,ZD\".\n+         \"TRAN-CARD-NUM,268,16,ZD\".\n          05 FILLER                     PIC X(80) VALUE\n-         \"TRAN-PROC-DT,305,10,CH\".\n+         \"TRAN-PROC-DT,310,10,CH\".\n          05 FILLER-1.\n             10 FILLER                  PIC X(18) VALUE\n          \"PARM-START-DATE,C'\".\n--- a/app/cpy/CVACT02Y.cpy\n+++ b/app/cpy/CVACT02Y.cpy\n@@ -3,12 +3,13 @@\n       *****************************************************************\n        01  CARD-RECORD.\n            05  CARD-NUM                          PIC X(16).\n-           05  CARD-ACCT-ID                      PIC 9(11).\n+           05  CARD-BRAND-CD                     PIC X(02).\n+           05  CARD-ACCT-ID                    PIC 9(11).\n            05  CARD-CVV-CD                       PIC 9(03).\n            05  CARD-EMBOSSED-NAME                PIC X(50).\n            05  CARD-EXPIRAION-DATE               PIC X(10).\n            05  CARD-ACTIVE-STATUS                PIC X(01).\n-           05  FILLER                            PIC X(59).\n+           05  FILLER                            PIC X(57).\n       *\n       * Ver: CardDemo_v1.0-15-g27d6c6f-68 Date: 2022-07-19 23:16:00 CDT\n       *\n--- a/app/cpy/CVACT03Y.cpy\n+++ b/app/cpy/CVACT03Y.cpy\n@@ -3,9 +3,10 @@\n       *****************************************************************         \n        01 CARD-XREF-RECORD.                                                     \n            05  XREF-CARD-NUM                     PIC X(16).                     \n-           05  XREF-CUST-ID                      PIC 9(09).                     \n+           05  XREF-STATUS-CD                    PIC X(01).\n+           05  XREF-CUST-ID                    PIC 9(09).                     \n            05  XREF-ACCT-ID                      PIC 9(11).                     \n-           05  FILLER                            PIC X(14).                     \n+           05  FILLER                            PIC X(13).                     \n       *\n       * Ver: CardDemo_v1.0-15-g27d6c6f-68 Date: 2022-07-19 23:16:00 CDT\n       *\n--- a/app/cpy/CVTRA01Y.cpy\n+++ b/app/cpy/CVTRA01Y.cpy\n@@ -5,9 +5,9 @@\n            05  TRAN-CAT-KEY.                                                    \n               10 TRANCAT-ACCT-ID                       PIC 9(11).               \n               10 TRANCAT-TYPE-CD                       PIC X(02).               \n-              10 TRANCAT-CD                            PIC 9(04).               \n+              10 TRANCAT-CD                            PIC 9(06).               \n            05  TRAN-CAT-BAL                            PIC S9(09)V99.           \n-           05  FILLER                                  PIC X(22).               \n+           05  FILLER                                  PIC X(20).               \n       *\n       * Ver: CardDemo_v1.0-15-g27d6c6f-68 Date: 2022-07-19 23:16:00 CDT\n       *\n--- a/app/cpy/CVTRA05Y.cpy\n+++ b/app/cpy/CVTRA05Y.cpy\n@@ -11,11 +11,11 @@\n            05  TRAN-MERCHANT-ID                        PIC 9(09).               \n            05  TRAN-MERCHANT-NAME                      PIC X(50).               \n            05  TRAN-MERCHANT-CITY                      PIC X(50).               \n-           05  TRAN-MERCHANT-ZIP                       PIC X(10).               \n+           05  TRAN-MERCHANT-ZIP                       PIC X(15).             \n            05  TRAN-CARD-NUM                           PIC X(16).               \n            05  TRAN-ORIG-TS                            PIC X(26).               \n            05  TRAN-PROC-TS                            PIC X(26).               \n-           05  FILLER                                  PIC X(20).               \n+           05  FILLER                                  PIC X(15).               \n       *\n       * Ver: CardDemo_v1.0-15-g27d6c6f-68 Date: 2022-07-19 23:16:01 CDT\n       *\n--- a/app/jcl/CARDFILE.jcl\n+++ b/app/jcl/CARDFILE.jcl\n@@ -82,7 +82,7 @@\n //SYSIN    DD  *                                                                \n    DEFINE ALTERNATEINDEX (NAME(AWS.M2.CARDDEMO.CARDDATA.VSAM.AIX)-              \n    RELATE(AWS.M2.CARDDEMO.CARDDATA.VSAM.KSDS)                    -              \n-   KEYS(11 16)                                                   -              \n+   KEYS(11 18)                                                   -              \n    NONUNIQUEKEY                                                  -              \n    UPGRADE                                                       -              \n    RECORDSIZE(150,150)                                           -              \n--- a/app/jcl/CREASTMT.JCL\n+++ b/app/jcl/CREASTMT.JCL\n@@ -50,8 +50,8 @@\n //             DCB=(LRECL=350,BLKSIZE=3500,RECFM=FB),\n //             SPACE=(CYL,(1,1),RLSE)\n //SYSIN    DD *\n-  SORT FIELDS=(263,16,CH,A,1,16,CH,A)\n-  OUTREC FIELDS=(1:263,16,17:1,262,279:279,50)\n+  SORT FIELDS=(268,16,CH,A,1,16,CH,A)\n+  OUTREC FIELDS=(1:268,16,17:1,267,284:284,50)\n /*\n //STEP020  EXEC PGM=IDCAMS,COND=(0,NE)\n //SYSPRINT DD  SYSOUT=*\n--- a/app/jcl/PRTCATBL.jcl\n+++ b/app/jcl/PRTCATBL.jcl\n@@ -46,14 +46,14 @@\n //SYMNAMES DD *                                                                 \n TRANCAT-ACCT-ID,1,11,ZD                                                         \n TRANCAT-TYPE-CD,12,2,CH                                                         \n-TRANCAT-CD,14,4,ZD\n-TRAN-CAT-BAL,18,11,ZD\n+TRANCAT-CD,14,6,ZD\n+TRAN-CAT-BAL,20,11,ZD\n //SYSIN    DD *                                                                 \n  SORT FIELDS=(TRANCAT-ACCT-ID,A,TRANCAT-TYPE-CD,A,TRANCAT-CD,A)                 \n  OUTREC FIELDS=(TRANCAT-ACCT-ID,X,\n      TRANCAT-TYPE-CD,X,\n      TRANCAT-CD,X,\n-     TRAN-CAT-BAL,EDIT=(TTTTTTTTT.TT),9X)\n+     TRAN-CAT-BAL,EDIT=(TTTTTTTTT.TT),7X)\n /*                                                                              \n //SYSOUT   DD SYSOUT=*                                                          \n //SORTOUT  DD DISP=(NEW,CATLG,DELETE),                                          \n--- a/app/jcl/TCATBALF.jcl\n+++ b/app/jcl/TCATBALF.jcl\n@@ -37,7 +37,7 @@\n           CYLINDERS(1 5) -                                                      \n           VOLUMES(AWSHJ1 -                                                      \n           ) -                                                                   \n-          KEYS(17 0) -                                                          \n+          KEYS(19 0) -                                                          \n           RECORDSIZE(50 50) -                                                   \n           SHAREOPTIONS(2 3) -                                                   \n           ERASE -                                                               \n--- a/app/jcl/TRANFILE.jcl\n+++ b/app/jcl/TRANFILE.jcl\n@@ -81,7 +81,7 @@\n //SYSIN    DD  *                                                                \n    DEFINE ALTERNATEINDEX (NAME(AWS.M2.CARDDEMO.TRANSACT.VSAM.AIX)-              \n    RELATE(AWS.M2.CARDDEMO.TRANSACT.VSAM.KSDS)                    -              \n-   KEYS(26 304)                                                  -              \n+   KEYS(26 309)                                                -              \n    NONUNIQUEKEY                                                  -              \n    UPGRADE                                                       -              \n    RECORDSIZE(350,350)                                           -              \n--- a/app/jcl/TRANIDX.jcl\n+++ b/app/jcl/TRANIDX.jcl\n@@ -24,7 +24,7 @@\n //SYSIN    DD  *                                                                \n    DEFINE ALTERNATEINDEX (NAME(AWS.M2.CARDDEMO.TRANSACT.VSAM.AIX)-              \n    RELATE(AWS.M2.CARDDEMO.TRANSACT.VSAM.KSDS)                    -              \n-   KEYS(26 304)                                                  -             \n+   KEYS(26 309)                                                -             \n    NONUNIQUEKEY                                                  -              \n    UPGRADE                                                       -              \n    RECORDSIZE(350,350)                                           -              \n--- a/app/jcl/TRANREPT.jcl\n+++ b/app/jcl/TRANREPT.jcl\n@@ -38,8 +38,8 @@\n //SORTIN   DD DISP=SHR,                                                         \n //         DSN=AWS.M2.CARDDEMO.TRANSACT.BKUP(+1)                                \n //SYMNAMES DD *                                                                 \n-TRAN-CARD-NUM,263,16,ZD                                                         \n-TRAN-PROC-DT,305,10,CH                                                          \n+TRAN-CARD-NUM,268,16,ZD                                                         \n+TRAN-PROC-DT,310,10,CH                                                          \n PARM-START-DATE,C'2022-01-01'                                      //Date       \n PARM-END-DATE,C'2022-07-06'                                        //Date       \n //SYSIN    DD *                                                                 \n--- a/app/jcl/XREFFILE.jcl\n+++ b/app/jcl/XREFFILE.jcl\n@@ -71,7 +71,7 @@\n //SYSIN    DD  *                                                                \n    DEFINE ALTERNATEINDEX (NAME(AWS.M2.CARDDEMO.CARDXREF.VSAM.AIX)-              \n    RELATE(AWS.M2.CARDDEMO.CARDXREF.VSAM.KSDS)                    -              \n-   KEYS(11,25)                                                   -              \n+   KEYS(11,26)                                                   -              \n    NONUNIQUEKEY                                                  -              \n    UPGRADE                                                       -              \n    RECORDSIZE(50,50)                                             -              \n--- a/app/proc/TRANREPT.prc\n+++ b/app/proc/TRANREPT.prc\n@@ -36,8 +36,8 @@\n //SORTIN   DD DISP=SHR,                                                         \n //         DSN=AWS.M2.CARDDEMO.TRANSACT.BKUP(+1)                                \n //SYMNAMES DD *                                                                 \n-TRAN-CARD-NUM,263,16,ZD                                                         \n-TRAN-PROC-DT,305,10,CH                                                          \n+TRAN-CARD-NUM,268,16,ZD                                                         \n+TRAN-PROC-DT,310,10,CH                                                          \n PARM-START-DATE,C'2022-01-01'                                      //Date       \n PARM-END-DATE,C'2022-07-06'                                        //Date       \n //SYSIN    DD *                                                                 \n--- a/samples/jcl/SORTTEST.jcl\n+++ b/samples/jcl/SORTTEST.jcl\n@@ -20,8 +20,8 @@\n //SORTIN   DD DISP=SHR,                                                 \n //         DSN=AWS.M2.CARDDEMO.TRANSACT.BKUP(0)                                 \n //SYMNAMES DD *\n-TRAN-CARD-NUM,263,16,ZD\n-TRAN-PROC-DT,305,10,CH               \n+TRAN-CARD-NUM,268,16,ZD\n+TRAN-PROC-DT,310,10,CH               \n PARM-DATE,C'2022-06-02'                              \n //SYSIN    DD *                                                         \n  SORT FIELDS=(TRAN-CARD-NUM,A) \n"
+}

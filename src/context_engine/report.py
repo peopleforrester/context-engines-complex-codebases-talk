@@ -15,7 +15,6 @@ from context_engine.measure import table
 RESULTS = ROOT / "results"
 PAGE = ROOT / "docs" / "measurement.md"
 MODELS = ("haiku", "sonnet", "opus")
-TASKS = ("short", "thorough")
 ARMS = {"plain": "no", "facts": "facts only", "engine": "facts and instruction"}
 
 
@@ -34,17 +33,23 @@ def _span(values: list[float], form: str) -> str:
     return mid if low == high else f"{mid} ({low} to {high})"
 
 
-def demo_table() -> str:
-    """One row per wording, model and arm: medians over the runs, with ranges."""
+def demo_table(tasks: dict[str, str], total: int) -> str:
+    """One row per wording, model and arm: medians over the runs, with ranges.
+
+    Args:
+        tasks: Task names, each with the wording the page shows for it.
+        total: How many dependents the change has.
+    """
     runs: dict[tuple[str, str, str], list[dict[str, Any]]] = defaultdict(list)
     for path in sorted((RESULTS / "demo").glob("*.json")):
         model, task, arm, _ = path.stem.split("-")
         runs[task, model, arm].append(_read(path))
     rows = [
-        ["Wording", "Model", "Engine", "Runs", "Fixed, of 11", "Fixed or named, of 11",
-         "Runs with all 11 fixed", "Runs with all 11 fixed or named", "Turns", "Seconds", "Cost, $"]
+        ["Wording", "Model", "Engine", "Runs", f"Fixed, of {total}", f"Fixed or named, of {total}",
+         f"Runs with all {total} fixed", f"Runs with all {total} fixed or named",
+         "Turns", "Seconds", "Cost, $"]
     ]  # fmt: skip
-    for task in TASKS:
+    for task, wording in tasks.items():
         for model in MODELS:
             for arm, shown in ARMS.items():
                 found = runs[task, model, arm]
@@ -53,7 +58,7 @@ def demo_table() -> str:
                 fixed = sum(r["caught"] == r["of"] for r in found)
                 named = sum(r["caught_or_named"] == r["of"] for r in found)
                 rows.append([
-                    task, model, shown, str(len(found)),
+                    wording, model, shown, str(len(found)),
                     _span([r["caught"] for r in found], ".0f"),
                     _span([r["caught_or_named"] for r in found], ".0f"),
                     f"{fixed} of {len(found)}", f"{named} of {len(found)}",
@@ -103,7 +108,9 @@ def tables() -> dict[str, str]:
     return {
         "stores": table("Arm", retrieval["stores"]),
         "ontology": table("Graph with", retrieval["ontology"]),
-        "demo": demo_table(),
+        "heldout": table("Arm", _read(RESULTS / "heldout.json")["stores"]),
+        "demo": demo_table({"short": "short", "thorough": "thorough"}, 11),
+        "release": demo_table({"release": "short", "releasethorough": "thorough"}, 18),
         "echo": echo_table(),
         "lanes": lanes_table(),
     }
