@@ -36,7 +36,8 @@
 ## Hooks
 
 - [ ] Put the most urgent fact first and cite a file and line for each.
-- [ ] Set a token budget and a time limit for the read hook.
+- [ ] Say what to do with the facts, for every kind of fact in the briefing.
+- [ ] Set a token budget and a time limit for the read hook. Check what a large request loses to it.
 - [ ] Route a follow-up such as "yes, do that" with the message before it.
 
 ## Writing back
@@ -52,4 +53,5 @@
 - [ ] Score each store alone, then the engine.
 - [ ] Run the change several times with and without the engine, on the models you use, worded the way
       people word it.
+- [ ] Score questions written by someone who has not seen your rules, once, and report that score.
 - [ ] Report the runs where the engine made no difference.

@@ -128,8 +128,15 @@ class Engine:
         if route.entities and {"graph", "sql"} & self.allowed:
             sections += self._recorded(route.entities)
         told = [r.advice for r in route.rules if r.advice] if advice else []
-        text = self._render(route, sections, told, budget_tokens or self.router.budget_tokens)
+        text = self._render(route, sections, told, budget_tokens or self._budget(route))
         return Briefing(text, route, stores, (time.perf_counter() - started) * 1000)
+
+    def _budget(self, route: Route) -> int:
+        """The token budget: larger when one request changes several record layouts."""
+        changing = any(rule.name == "layout_change" for rule in route.rules)
+        books = {book for book, _, _ in self._changes(route)} if changing else set()
+        extra = max(len(books) - 1, 0) * self.router.budget_tokens_per_extra_change
+        return self.router.budget_tokens + extra
 
     def _answer(self, name: str, rule: Rule, route: Route) -> list[Section]:
         answers: dict[str, Callable[[Rule, Route], list[Section]]] = {

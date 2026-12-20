@@ -52,11 +52,15 @@ CVTRA05Y          the copybook that changes
    uv run context-engine brief "Widen TRAN-MERCHANT-ZIP in app/cpy/CVTRA05Y.cpy from 10 to 15 characters."
    ```
 
-3. Run the change with and without the engine. One run of each takes about 15 seconds.
+3. Run the change with and without the engine. The plain run takes about 10 seconds and the engine run
+   about 80, because the agent now fixes the dependents.
 
    ```bash
    uv run context-engine demo --model haiku --task short --runs 1
    ```
+
+   For the harder version, four changes and 18 dependents, use `--task release`. A run takes one to five
+   minutes, so show the recorded results.
 
 4. Split the change among ten sub-agents.
 

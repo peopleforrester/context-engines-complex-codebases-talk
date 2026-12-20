@@ -21,25 +21,29 @@ works on its own in-memory copy of one part of the graph.
 The demo widens one field in AWS CardDemo, a public COBOL application. Eleven other places depend on the
 bytes that move.
 
-**Asked only to widen the field.** Dependents fixed or reported to the user, median:
+**One small change.** Asked only to widen the field, runs that fixed all eleven dependents:
+
+| Model | Without the engine | With the facts | With the facts and an instruction to fix them |
+|---|---|---|---|
+| Haiku | 0 of 5 | 0 of 5 | 3 of 5 |
+| Sonnet | 0 of 5 | 1 of 5 | 4 of 5 |
+| Opus | 0 of 3 (fixed 10, reported the last) | 3 of 3 | not run |
+
+**Four changes in one request, 18 dependents.** Runs that fixed all eighteen, and the median cost:
 
 | Model | Without the engine | With the engine |
 |---|---|---|
-| Haiku | 1 of 11 | 11 of 11 |
-| Sonnet | 0 of 11 | 11 of 11 |
-| Opus | 11 of 11 | 11 of 11 |
+| Haiku | 0 of 5, $0.01 | 5 of 5, $0.06 |
+| Sonnet | 0 of 5, $0.05 | 5 of 5, $0.45 |
+| Opus | 4 of 5, $1.75 | 5 of 5, $2.36 |
 
-**Asked to make every other change the repository needs.** Runs that fixed all eleven:
+The briefing was improved twice on this second task before these runs. Opus finds nearly everything
+unaided, so here the engine's value is that a small model can do the same job.
 
-| Model | Without the engine | With the engine |
-|---|---|---|
-| Haiku | 2 of 5 | 5 of 5 |
-| Sonnet | 3 of 5 | 5 of 5 |
-| Opus | 3 of 3 | 3 of 3 |
-
-On the first request Haiku and Sonnet mostly reported the dependents and did not fix them. Opus found
-everything unaided, and cost more with the engine. The full tables, the
-method and the limits are in [docs/measurement.md](docs/measurement.md).
+**Where it falls short.** On 38 questions written by someone who had not seen the engine, its briefings
+held 33% of the needed answers, no better than plain text search at 36%. The rules need the request to
+name an artifact, and most of those questions describe one instead. The full tables, the method and the
+limits are in [docs/measurement.md](docs/measurement.md).
 
 ## Talk materials
 
@@ -49,7 +53,7 @@ method and the limits are in [docs/measurement.md](docs/measurement.md).
 | Schema and ontology | [docs/schema.md](docs/schema.md), [config/ontology.yaml](config/ontology.yaml) |
 | Cypher and SQL for each path | [docs/queries.md](docs/queries.md), [queries](queries) |
 | Checklist for your own codebase | [docs/checklist.md](docs/checklist.md) |
-| A way to measure what each store brought | [docs/measurement.md](docs/measurement.md), [measure/questions.yaml](measure/questions.yaml) |
+| A way to measure what each store brought | [docs/measurement.md](docs/measurement.md), [measure](measure) |
 | The legacy codebase demo, with and without the engine | [docs/demo.md](docs/demo.md) |
 | Two Claude Code hooks | [docs/hooks.md](docs/hooks.md) |
 | A working copy for each sub-agent | [docs/architecture.md](docs/architecture.md) |

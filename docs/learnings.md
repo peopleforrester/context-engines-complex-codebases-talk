@@ -38,14 +38,32 @@ that work was done. The orchestrator now compares the files.
 
 ## A warning is not a fix
 
-With a short request, agents told the user about all 11 dependents and changed none of them. For a
-single developer that may be right. For an unattended agent, the request has to say what to do with
-dependents.
+With a short request, agents told the user about all 11 dependents and changed none of them. Facts do not
+say whose job the fix is. One sentence in the briefing that says so took Haiku from 0 to 3 complete runs
+of five, and Sonnet from 1 to 4.
+
+## The instruction can hide work from a strong model
+
+That sentence first named only byte positions. One dependent was a receiving field that had become too
+short, and Opus, which mostly fixes it unaided, reported it and left it alone. The instruction now names
+every kind of fact in the briefing and says the list may be incomplete.
+
+## A fixed budget drops the rare fact
+
+With four changes in one request, the briefing filled up with byte positions and cut two single-line facts
+from the end. Every Haiku and Sonnet run missed one of them. The budget now grows with the number of
+layouts a request changes. The line "50 more not shown" had been there, and nobody acted on it.
+
+## The author's own questions flatter the router
+
+The engine held 82% of what the author's questions needed and 33% on questions by a writer who had not
+seen it. The rules had learned the author's phrasing. Have someone else write the test before trusting a
+router.
 
 ## Strong models close much of the gap
 
-Opus found every dependent with Grep and Read. The engine paid off on smaller models, on short
-requests, and in consistency from run to run. Measure your own model before building one.
+Opus found nearly every dependent with Grep and Read, even with four changes at once. The engine paid off
+on smaller models, on short requests and in cost. Measure your own model before building one.
 
 ## Postgres could do all of it here
 

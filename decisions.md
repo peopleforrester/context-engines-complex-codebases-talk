@@ -67,3 +67,30 @@ finishes is kept and reported.
 3. **Does the new file rule work on questions nobody tuned for?** 38 questions written from the source by
    a writer with no access to the engine, scored after the rule was committed. The first score is the
    reported one, whatever is fixed later.
+
+## 2026-12-20T01:22:14Z · 2.3 · What the three tests showed
+
+1. The instruction stays. Runs that fixed all 11 on the short request went from 0 to 3 of 5 on Haiku and
+   from 1 to 4 of 5 on Sonnet.
+2. Opus does not need the engine here. One of its five short release runs left a dependent unfixed and
+   unnamed, and none of the thorough ones did; the claim needed two.
+3. The engine scored 0.33 on the held-out questions, against 0.80 on the author's own. Most held-out
+   questions describe an artifact without naming it, and the rules need a name.
+
+The release briefing had hit its fixed budget and dropped two facts. Nearly every dependent missed on the
+short wording with the engine was one of those two. The budget now grows with the number of layouts a
+request changes. The affected Haiku and Sonnet cells are rerun; the first runs stay in the table as
+"first version".
+
+## 2026-12-20T01:56:20Z · 2.3 · Version 3 of the instruction
+
+With the larger budget (version 2), all 15 short release runs left the export field too short, Opus's
+five included; without the engine Opus left it once in five. The instruction named only byte positions.
+Version 3 names second layouts and short receiving fields too, and tells the agent to keep searching. It
+is rerun on the short release, five runs per model. This is tuning on a known task, and the docs say so.
+
+## 2026-12-20T02:14:31Z · 2.3 · Version 3 is the engine's current briefing
+
+On the short release all 15 version 3 runs fixed all 18 dependents: Haiku at a median of $0.06, Sonnet at
+$0.45, Opus at $2.36. Plain Opus did so in four of five, at $1.75. The held-out questions have been seen,
+so a later router needs a new set.

@@ -15,7 +15,14 @@ from context_engine.measure import table
 RESULTS = ROOT / "results"
 PAGE = ROOT / "docs" / "measurement.md"
 MODELS = ("haiku", "sonnet", "opus")
-ARMS = {"plain": "no", "facts": "facts only", "engine": "facts and instruction"}
+# The briefing's versions: what changed in each is listed in docs/measurement.md.
+ARMS = {
+    "plain": "no",
+    "facts": "facts only",
+    "v1": "version 1",
+    "v2": "version 2",
+    "engine": "version 3",
+}
 
 
 def _read(path: Path) -> Any:

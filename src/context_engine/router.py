@@ -65,6 +65,7 @@ class Router:
     ) -> None:
         raw = yaml.safe_load(path.read_text())
         self.budget_tokens = int(raw["budget_tokens"])
+        self.budget_tokens_per_extra_change = int(raw["budget_tokens_per_extra_change"])
         self.budget_characters = int(raw["budget_characters"])
         self.follow_up = raw["follow_up"]
         self.rules = [

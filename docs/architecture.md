@@ -10,7 +10,7 @@ flowchart LR
     R -->|counts, rankings| S[(Postgres<br/>tables)]
     R -->|exact strings| T[(Postgres<br/>text search)]
     R -->|described behavior| V[(Postgres<br/>vectors)]
-    G & S & T & V --> B[Briefing<br/>3,200 tokens at most]
+    G & S & T & V --> B[Briefing<br/>3,200 tokens,<br/>more for several changes]
     B --> A[Agent turn]
     A --> X[Fact extraction<br/>small model]
     X --> W[Working copy<br/>in memory]

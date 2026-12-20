@@ -47,9 +47,17 @@ string. It always returns something, so it cannot say that the repository has no
 **Vectors.** Found every described behavior, and the fewest dependency chains: a sort card full of
 numbers reads like every other sort card.
 
+## Where the rules stop working
+
+The dependency rules need the request to name an artifact. On 38 questions by a writer who had not seen
+the rules, the briefings held 33% of the needed names. Most of those questions describe an artifact, as in
+"the account master", and the router does not resolve a description to a name. See
+[the measurement](measurement.md#questions-the-engine-was-not-tuned-for).
+
 ## Adapting the rules
 
 1. Collect 40 real requests and label the question type of each.
 2. Write one rule per type, with the store that can return the complete answer.
-3. Set `minimum_score` from a separate set of questions, never the reported ones.
-4. Read the hook log for requests that matched no rule and for briefings nobody used.
+3. Have someone who has not seen the rules write 30 more, and score those once.
+4. Set `minimum_score` from a separate set of questions, never the reported ones.
+5. Read the hook log for requests that matched no rule and for briefings nobody used.

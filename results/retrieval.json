@@ -1,5 +1,5 @@
 {
- "at": "2026-12-19T03:54:25+00:00",
+ "at": "2026-12-20T01:22:43+00:00",
  "carddemo": "59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e",
  "questions": 40,
  "calibration": {
@@ -22,22 +22,15 @@
  },
  "stores": {
   "graph alone": {
-   "chain": 0.88,
+   "chain": 1.0,
    "lookup": 0.62,
    "meaning": 0.0,
    "aggregate": 1.0,
    "unanswerable": 1.0,
-   "all": 0.7,
-   "mean_tokens": 253,
+   "all": 0.72,
+   "mean_tokens": 284,
    "median_ms": 5,
    "missing": {
-    "chain-8": [
-     "CREASTMT",
-     "TRANBKP",
-     "TRANREPT",
-     "INTCALC",
-     "PRTCATBL"
-    ],
     "lookup-3": [
      "CBTRN02C"
     ],
@@ -76,22 +69,15 @@
    "answered_the_unanswerable": []
   },
   "SQL alone": {
-   "chain": 0.88,
+   "chain": 1.0,
    "lookup": 0.62,
    "meaning": 0.0,
    "aggregate": 1.0,
    "unanswerable": 1.0,
-   "all": 0.7,
-   "mean_tokens": 253,
+   "all": 0.72,
+   "mean_tokens": 284,
    "median_ms": 2,
    "missing": {
-    "chain-8": [
-     "CREASTMT",
-     "TRANBKP",
-     "TRANREPT",
-     "INTCALC",
-     "PRTCATBL"
-    ],
     "lookup-3": [
      "CBTRN02C"
     ],
@@ -137,7 +123,7 @@
    "unanswerable": 0.0,
    "all": 0.41,
    "mean_tokens": 2853,
-   "median_ms": 30,
+   "median_ms": 15,
    "missing": {
     "chain-1": [
      "CREASTMT",
@@ -227,11 +213,11 @@
    "chain": 0.27,
    "lookup": 0.36,
    "meaning": 1.0,
-   "aggregate": 0.09,
+   "aggregate": 0.22,
    "unanswerable": 0.12,
-   "all": 0.37,
-   "mean_tokens": 2831,
-   "median_ms": 35,
+   "all": 0.4,
+   "mean_tokens": 2834,
+   "median_ms": 28,
    "missing": {
     "chain-1": [
      "CREASTMT",
@@ -296,9 +282,6 @@
     "lookup-8": [
      "TRANREPT"
     ],
-    "aggregate-1": [
-     "44"
-    ],
     "aggregate-2": [
      "21"
     ],
@@ -332,22 +315,15 @@
    ]
   },
   "engine": {
-   "chain": 0.88,
+   "chain": 1.0,
    "lookup": 1.0,
    "meaning": 0.62,
    "aggregate": 1.0,
    "unanswerable": 0.5,
-   "all": 0.8,
-   "mean_tokens": 1006,
-   "median_ms": 15,
+   "all": 0.82,
+   "mean_tokens": 1037,
+   "median_ms": 7,
    "missing": {
-    "chain-8": [
-     "CREASTMT",
-     "TRANBKP",
-     "TRANREPT",
-     "INTCALC",
-     "PRTCATBL"
-    ],
     "meaning-1": [
      "CBACT04C"
     ],
@@ -368,19 +344,12 @@
  },
  "ontology": {
   "full ontology": {
-   "chain": 0.88,
+   "chain": 1.0,
    "lookup": 0.62,
-   "all": 0.75,
-   "mean_tokens": 552,
-   "median_ms": 6,
+   "all": 0.81,
+   "mean_tokens": 628,
+   "median_ms": 5,
    "missing": {
-    "chain-8": [
-     "CREASTMT",
-     "TRANBKP",
-     "TRANREPT",
-     "INTCALC",
-     "PRTCATBL"
-    ],
     "lookup-3": [
      "CBTRN02C"
     ],
@@ -398,8 +367,8 @@
    "chain": 0.86,
    "lookup": 0.56,
    "all": 0.71,
-   "mean_tokens": 2598,
-   "median_ms": 16,
+   "mean_tokens": 2597,
+   "median_ms": 20,
    "missing": {
     "chain-1": [
      "TRANIDX",
@@ -432,7 +401,7 @@
    "chain": 0.21,
    "lookup": 0.25,
    "all": 0.23,
-   "mean_tokens": 152,
+   "mean_tokens": 158,
    "median_ms": 4,
    "missing": {
     "chain-1": [

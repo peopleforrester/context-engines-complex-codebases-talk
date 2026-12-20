@@ -4,6 +4,7 @@ from collections.abc import Iterator
 
 import pytest
 
+from context_engine.demo import TASKS
 from context_engine.engine import Engine
 
 pytestmark = pytest.mark.integration
@@ -83,3 +84,11 @@ def test_a_layout_briefing_asks_for_the_fixes_unless_told_not_to(engine: Engine)
     assert advised.route.rules[0].advice in advised.text
     assert advised.route.rules[0].advice not in plain.text
     assert "advice" not in engine.brief("Tell me about CBSTM03A").text
+
+
+def test_four_changes_in_one_request_keep_the_short_facts_too(engine: Engine) -> None:
+    briefing = engine.brief(TASKS["release"])
+    assert "COSTM01" in briefing.text and "EXP-TRAN-MERCHANT-ZIP" in briefing.text
+    for place in ("CARDFILE.jcl:85", "XREFFILE.jcl:74", "TCATBALF.jcl:40", "PRTCATBL.jcl:49"):
+        assert place in briefing.text, place
+    assert len(briefing.text) <= engine.router.budget_characters

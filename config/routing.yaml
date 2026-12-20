@@ -7,6 +7,9 @@
 
 # Names, paths and numbers cost about a token per 1.5 characters (docs/measurement.md).
 budget_tokens: 3200
+# Each further field or copybook the request changes adds this much. With one fixed budget, a request
+# for four changes lost two facts, and the agents missed those two dependents (docs/measurement.md).
+budget_tokens_per_extra_change: 1000
 # A hook may add at most 10,000 characters to a prompt (Claude Code hooks reference, 2026-12-19).
 budget_characters: 9500
 
@@ -28,8 +31,10 @@ rules:
     why: "The dependents are several links away in files that never name the copybook."
     # Printed with the facts. Without it, smaller models listed the dependents and left them broken
     # (docs/measurement.md). Remove the line to have the engine report and nothing more.
-    advice: "If this request makes the change, every byte position below that it moves is part of the
-      same change. Update each one in this turn, check it, and list any you leave and why."
+    advice: "If this request makes the change, everything below that it breaks is part of the same
+      change: each byte position it moves, each second layout, and each receiving field that becomes
+      too short. This list may be incomplete, so search as well. Fix them all in this turn, then
+      list any you leave and why."
 
   - name: file_flow
     entities: [Program, Job]
