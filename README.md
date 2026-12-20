@@ -18,8 +18,8 @@ works on its own in-memory copy of one part of the graph.
 
 ## What it did on a legacy codebase
 
-The demo widens one field in AWS CardDemo, a public COBOL application. Eleven other places depend on the
-bytes that move.
+The demo widens one field in AWS CardDemo, a public COBOL application. The change moves later
+bytes in the record, and eleven other places depend on their old positions.
 
 **One small change.** Asked only to widen the field, runs that fixed all eleven dependents:
 

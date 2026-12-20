@@ -12,7 +12,7 @@ codebase. They show how this engine behaved here and do not rank the database pr
 - **With the briefing, Haiku did the work of plain Opus.** Asked briefly for four record changes
   with 18 dependents, Haiku fixed none of them without the engine. With it, all five runs fixed all 18, at a
   median of $0.06. Plain Opus fixed all 18 in four of five runs, at $1.75. The briefing was improved
-  twice on this task before that result, so read it as what a tuned briefing can do.
+  twice on this task before that result, so read it as the result of a tuned briefing.
 - **Opus does not need the engine here.** A test fixed in advance ([decisions.md](../decisions.md))
   asked whether Opus misses dependents on its own when four changes arrive together. It mostly does not:
   one of ten plain runs left any of the 18 unfixed.
@@ -147,7 +147,7 @@ right context is empty.
 - The vector index is approximate, so that arm's aggregate score moved between 0.09 and 0.22 across
   rebuilds.
 
-## Questions the engine was not tuned for
+## Held-out questions
 
 The questions above were written by the author of the rules. A separate writer, a model told to read
 only the CardDemo source, wrote 38 more ([heldout.yaml](../measure/heldout.yaml)). They were scored once,

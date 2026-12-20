@@ -39,7 +39,7 @@ that work was done. The orchestrator now compares the files.
 ## A warning is not a fix
 
 With a short request, agents told the user about all 11 dependents and changed none of them. Facts do not
-say whose job the fix is. One sentence in the briefing that says so took Haiku from 0 to 3 complete runs
+assign the fix to anyone. One sentence in the briefing that says so took Haiku from 0 to 3 complete runs
 of five, and Sonnet from 1 to 4.
 
 ## The instruction can hide work from a strong model

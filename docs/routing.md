@@ -52,7 +52,7 @@ numbers reads like every other sort card.
 The dependency rules need the request to name an artifact. On 38 questions by a writer who had not seen
 the rules, the briefings held 33% of the needed names. Most of those questions describe an artifact, as in
 "the account master", and the router does not resolve a description to a name. See
-[the measurement](measurement.md#questions-the-engine-was-not-tuned-for).
+[the measurement](measurement.md#held-out-questions).
 
 ## Adapting the rules
 
