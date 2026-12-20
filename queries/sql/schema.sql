@@ -1,7 +1,7 @@
 -- Tables, full-text and vectors for one codebase, in one Postgres database.
 CREATE EXTENSION IF NOT EXISTS vector;
 CREATE EXTENSION IF NOT EXISTS pg_trgm;
-DROP TABLE IF EXISTS artifact, edge, field, source_line, chunk, term CASCADE;
+DROP TABLE IF EXISTS artifact, edge, field, source_line, chunk, term, description CASCADE;
 CREATE TABLE artifact (
     id text PRIMARY KEY, kind text NOT NULL, name text NOT NULL, path text, lines int,
     props jsonb NOT NULL);
@@ -26,3 +26,6 @@ CREATE INDEX ON edge (dst, type);
 CREATE INDEX ON edge (src, type);
 CREATE INDEX ON source_line USING gin (text gin_trgm_ops);
 CREATE INDEX ON chunk USING hnsw (embedding vector_cosine_ops);
+-- What the codebase says about each artifact in plain words.
+CREATE TABLE description (
+    id text PRIMARY KEY REFERENCES artifact, text text NOT NULL, embedding vector(384) NOT NULL);

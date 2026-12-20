@@ -18,6 +18,7 @@ from psycopg.types.json import Jsonb
 
 from context_engine.config import query, settings
 from context_engine.corpus import ROOT
+from context_engine.extract.describe import describe
 from context_engine.extract.model import Extraction
 from context_engine.stores.graph import node_id
 
@@ -102,6 +103,16 @@ class TableStore:
         vector = _vector(next(iter(self.embedder.query_embed(text))))
         return self.run("search_meaning", embedding=vector, limit=limit)
 
+    def resolve(self, text: str, limit: int) -> list[dict[str, Any]]:
+        """Artifacts whose descriptions are closest to the text."""
+        vector = _vector(next(iter(self.embedder.query_embed(text))))
+        return self.run("resolve", embedding=vector, limit=limit)
+
+    def search_inside(self, text: str, ids: list[str], limit: int) -> list[dict[str, Any]]:
+        """Passages closest to the text, from the files of the given artifacts only."""
+        vector = _vector(next(iter(self.embedder.query_embed(text))))
+        return self.run("search_inside", embedding=vector, ids=ids, limit=limit)
+
     def _embeddings(self, texts: list[str]) -> list[str]:
         """Embed the passages, reusing the saved vectors when the same texts were embedded before.
 
@@ -130,6 +141,8 @@ class TableStore:
         """Rebuild every table from the extraction and the files themselves."""
         cut = list(chunks(root))
         vectors = self._embeddings([c[3] for c in cut])
+        described = describe(extraction, root)
+        described_vectors = self._embeddings(list(described.values()))
         with self.connection.transaction(), self.connection.cursor() as cur:
             cur.execute(query("sql", "schema"))
             cur.executemany(
@@ -185,6 +198,15 @@ class TableStore:
             cur.execute(
                 "INSERT INTO term SELECT u.lexeme, c.id, cardinality(u.positions) "
                 "FROM chunk c CROSS JOIN LATERAL unnest(c.words) AS u"
+            )
+            cur.executemany(
+                "INSERT INTO description VALUES (%s, %s, %s)",
+                [
+                    (identity, text, vector)
+                    for (identity, text), vector in zip(
+                        described.items(), described_vectors, strict=True
+                    )
+                ],
             )
         return {
             "artifacts": len(extraction.nodes),

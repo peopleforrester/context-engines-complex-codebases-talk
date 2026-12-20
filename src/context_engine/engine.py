@@ -2,6 +2,7 @@
 # ABOUTME: Every line of a briefing states a fact and cites the file and line behind it.
 from __future__ import annotations
 
+import re
 import time
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
@@ -14,6 +15,9 @@ from context_engine.stores.graph import GraphStore
 from context_engine.stores.tables import TableStore
 
 CHARACTERS_PER_TOKEN = 1.5
+DESCRIPTION_CHARACTERS = 160
+# A capitalized word inside a sentence: "which Kafka topic".
+PROPER_NOUN = re.compile(r"(?<=[a-z,] )[A-Z][A-Za-z]{2,}\b")
 ALL_STORES = frozenset({"graph", "sql", "search", "vector"})
 Row = dict[str, Any]
 
@@ -113,8 +117,13 @@ class Engine:
         """
         started = time.perf_counter()
         route = self.router.route(prompt, recent)
+        if not route.entities and self._names_a_stranger(route.text):
+            return Briefing("", route, [], (time.perf_counter() - started) * 1000)
         sections: list[Section] = []
         stores: list[str] = []
+        if not route.entities and "vector" in self.allowed:
+            route, sections = self._describe(route)
+            stores += ["vector"] if sections else []
         for rule in route.rules:
             store = self.chains if rule.store == "graph" else rule.store
             if store == "sql" and self.allowed == {"graph"}:
@@ -130,6 +139,27 @@ class Engine:
         told = [r.advice for r in route.rules if r.advice] if advice else []
         text = self._render(route, sections, told, budget_tokens or self._budget(route))
         return Briefing(text, route, stores, (time.perf_counter() - started) * 1000)
+
+    def _names_a_stranger(self, text: str) -> bool:
+        """True when the request names a product or system the repository never mentions."""
+        words = PROPER_NOUN.findall(text)
+        return bool(words) and bool(self.tables.run("unknown_words", words=words))
+
+    def _describe(self, route: Route) -> tuple[Route, list[Section]]:
+        """Stand-ins for a request that describes artifacts and names none."""
+        if any(rule.name not in ("meaning", "file_flow") for rule in route.rules):
+            return route, []
+        wanted = self.router.describe
+        rows = self.tables.resolve(route.text, wanted["limit"])
+        close = [r for r in rows if r["score"] >= wanted["minimum_score"]]
+        if not close:
+            return route, []
+        found = [Entity(r["id"], r["kind"], r["name"], "") for r in close]
+        lines = [f"- {r['text'][:DESCRIPTION_CHARACTERS]}" for r in close]
+        resolved = self.router.route_resolved(route, found)
+        resolved.rules += [r for r in route.rules if r.name == "meaning"]
+        title = "The request names no artifact. Closest by description, best first:"
+        return resolved, [Section(title, lines)]
 
     def _budget(self, route: Route) -> int:
         """The token budget: larger when one request changes several record layouts."""
@@ -155,6 +185,7 @@ class Engine:
             "search_literal": self._literal,
             "about": self._about,
             "search_meaning": self._meaning,
+            "search_inside": self._inside,
         }
         return answers[name](rule, route)
 
@@ -428,6 +459,12 @@ class Engine:
         if not rows or rows[0]["score"] < rule.minimum_score:
             return []
         return [Section("Passages closest in meaning:", passages(rows))]
+
+    def _inside(self, rule: Rule, route: Route) -> list[Section]:
+        ids = [e.id for e in route.entities]
+        rows = self.tables.search_inside(route.text, ids, 5)
+        names = ", ".join(short(e.name) for e in route.entities[:4])
+        return [Section(f"Passages of {names} closest to the request:", passages(rows))]
 
     def _recorded(self, entities: list[Entity]) -> list[Section]:
         """Current facts earlier turns recorded on the artifacts in the request."""

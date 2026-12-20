@@ -43,6 +43,7 @@ class Rule:
     at_least: int
     minimum_score: float
     advice: str = ""
+    named_only: bool = False
 
 
 @dataclass
@@ -55,6 +56,7 @@ class Route:
     literals: list[str] = field(default_factory=list)
     kinds: list[str] = field(default_factory=list)
     borrowed: bool = False
+    resolved: bool = False
 
 
 class Router:
@@ -68,6 +70,7 @@ class Router:
         self.budget_tokens_per_extra_change = int(raw["budget_tokens_per_extra_change"])
         self.budget_characters = int(raw["budget_characters"])
         self.follow_up = raw["follow_up"]
+        self.describe = raw["describe"]
         self.rules = [
             Rule(
                 r["name"],
@@ -80,6 +83,7 @@ class Router:
                 r.get("at_least", 1),
                 float(r.get("minimum_score", 0)),
                 r.get("advice", ""),
+                bool(r.get("named_only", False)),
             )
             for r in raw["rules"]
         ]
@@ -191,6 +195,20 @@ class Router:
             if self._holds(rule, text, entities, literals, [r.name for r in fired]):
                 fired.append(rule)
         return Route(text, entities, fired, literals, self.kinds_in(text), borrowed)
+
+    def route_resolved(self, route: Route, entities: list[Entity]) -> Route:
+        """Apply the rules again with artifacts found by description instead of by name.
+
+        Rules marked `named_only` stay out: a guess is good enough to look something up, and not
+        to declare what a change breaks.
+        """
+        fired: list[Rule] = []
+        for rule in self.rules:
+            if rule.named_only or rule.entities in ("none", "literal"):
+                continue
+            if self._holds(rule, route.text, entities, [], [r.name for r in fired]):
+                fired.append(rule)
+        return Route(route.text, entities, fired, [], route.kinds, route.borrowed, True)
 
     def _is_follow_up(self, prompt: str) -> bool:
         words = prompt.lower().split()

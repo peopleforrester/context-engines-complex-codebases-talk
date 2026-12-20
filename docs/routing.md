@@ -20,7 +20,14 @@ fills in the order below.
 | `unused` | what nothing uses | SQL | The answer is what is missing |
 | `literal` | a quoted string or an unknown code-like name | text search | An exact string needs an exact match |
 | `about` | a named artifact with no other rule | graph | The request does not say what it wants to know |
+| `inside` | a question about a named program, job or screen | vectors, within its files | The answer may be a detail no graph holds |
 | `meaning` | a question that names no artifact | vectors | It describes behavior in words the code may not use |
+
+A request often describes an artifact and names none: "the account master". When no name is found, the
+engine compares the request with what comments, documents and CICS definitions say about each artifact,
+and the five closest stand in for the name. The rules for layout changes and connections stay out of
+this, because a guess must not declare what a change breaks. A request that names a product the
+repository never mentions, such as Kafka, gets no briefing.
 
 Try a request and see its route:
 

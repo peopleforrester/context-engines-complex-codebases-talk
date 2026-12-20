@@ -43,6 +43,9 @@ asked of tables, a SQL twin under [queries/sql](../queries/sql). Integration tes
 | `search_literal` | Finds lines that contain an exact string |
 | `search_words` | Ranks passages with BM25 |
 | `search_meaning` | Ranks passages by vector distance |
+| `search_inside` | Ranks the passages of the named artifacts by vector distance |
+| `resolve` | Finds artifacts whose description is closest to the request |
+| `unknown_words` | Says which words occur nowhere in the repository |
 | `fields_at` | Names the fields that overlap a byte range |
 | `lexicon` | Lists every name a request might mention |
 
