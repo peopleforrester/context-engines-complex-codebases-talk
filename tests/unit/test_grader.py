@@ -1,11 +1,12 @@
 # ABOUTME: The grader reads only files: it fails the half-done change and passes the full one.
 # ABOUTME: The full change is written out here, so a reader can see what "done" means.
+import re
 import shutil
 from pathlib import Path
 
 import pytest
 
-from context_engine.grader import grade, grade_release
+from context_engine.grader import grade, grade_release, grade_unseen
 
 ZIP = (
     "app/cpy/CVTRA05Y.cpy",
@@ -226,3 +227,98 @@ def test_widening_a_key_without_keeping_the_record_length_fails(copy: Path) -> N
     apply(copy, short)
     failed = [c.name for c in grade_release(copy).dependents if not c.passed]
     assert failed == ["category key in CBTRN02C"]
+
+
+ROWS = [
+    (f"PASSWORD{kind}", f"    PASSWORD{kind}") for kind in "AU"
+]  # fmt: skip
+UNSEEN_EDITS = [
+    (
+        "app/cpy/CVCUS01Y.cpy",
+        [
+            ("CUST-GOVT-ISSUED-ID                     PIC X(20)",
+             "CUST-GOVT-ISSUED-ID                     PIC X(25)"),
+            ("PIC X(168)", "PIC X(163)"),
+        ],
+    ),
+    (
+        "app/cpy/CVTRA02Y.cpy",
+        [("PIC X(10)", "PIC X(12)"), ("PIC X(28)", "PIC X(26)")],
+    ),
+    (
+        "app/cpy/CSUSR01Y.cpy",
+        [
+            ("05 SEC-USR-PWD ", "05 SEC-USR-DEPT-CD PIC X(04).\n         05 SEC-USR-PWD "),
+            ("PIC X(23)", "PIC X(19)"),
+        ],
+    ),
+]  # fmt: skip
+UNSEEN_FIXES = [
+    ("app/cpy/CUSTREC.cpy", [("PIC X(168)", "PIC X(163)")]),
+    ("app/cbl/COACTUPC.cbl", [("PIC X(168)", "PIC X(163)")]),
+    (
+        "app/bms/COACTUP.bms",
+        [
+            ("LENGTH=30,                                              -\n"
+             "               POS=(19,24)",
+             "LENGTH=25,                                              -\n"
+             "               POS=(19,24)"),
+            ("Government Issued Id Ref    : ", "Government Issued Id Ref:"),
+            ("LENGTH=20,                                              -\n"
+             "               POS=(19,58)",
+             "LENGTH=25,                                              -\n"
+             "               POS=(19,53)"),
+        ],
+    ),
+    ("app/cpy-bms/COACTUP.CPY",
+     [("ACSGOVTI  PIC X(20)", "ACSGOVTI  PIC X(25)"),
+      ("ACSGOVTO  PIC X(20)", "ACSGOVTO  PIC X(25)")]),
+    ("app/cpy/CVEXPORT.cpy", [("PIC X(134)", "PIC X(129)")]),
+    ("app/jcl/DISCGRP.jcl", [("KEYS(16 0)", "KEYS(18 0)")]),
+    ("app/jcl/DUSRSECJ.jcl", ROWS),
+    ("app/jcl/ESDSRRDS.jcl", ROWS),
+]  # fmt: skip
+
+
+def resize(root: Path, name: str, field_name: str, size: int) -> None:
+    path = root / name
+    pattern = rf"(\b{field_name}\s+PIC X\()\d+(\))"
+    text, count = re.subn(pattern, rf"\g<1>{size}\g<2>", path.read_text())
+    assert count == 1, (name, field_name, count)
+    path.write_text(text)
+
+
+def test_the_unseen_grader_starts_with_nothing_requested_and_nothing_broken(copy: Path) -> None:
+    result = grade_unseen(copy)
+    assert not result.change_made
+    assert [(c.name, c.detail) for c in result.dependents if not c.passed] == []
+    assert len(result.dependents) == 11
+
+
+def test_the_three_copybook_edits_alone_break_every_unseen_dependent(copy: Path) -> None:
+    apply(copy, UNSEEN_EDITS)
+    result = grade_unseen(copy)
+    assert result.change_made, result.detail
+    assert [c.name for c in result.dependents if c.passed] == []
+
+
+def test_the_whole_unseen_change_passes(copy: Path) -> None:
+    apply(copy, UNSEEN_EDITS + UNSEEN_FIXES)
+    resize(copy, "app/cpy/CUSTREC.cpy", "CUST-GOVT-ISSUED-ID", 25)
+    for name in ("CUST-UPDATE", "ACUP-OLD-CUST", "ACUP-NEW-CUST"):
+        resize(copy, "app/cbl/COACTUPC.cbl", f"{name}-GOVT-ISSUED-ID", 25)
+    resize(copy, "app/cpy/CVEXPORT.cpy", "EXP-CUST-GOVT-ISSUED-ID", 25)
+    resize(copy, "app/cbl/CBACT04C.cbl", "FD-DIS-ACCT-GROUP-ID", 12)
+    resize(copy, "app/cbl/CBACT04C.cbl", "FD-DISCGRP-DATA", 32)
+    result = grade_unseen(copy)
+    assert result.passed, [result.detail, *(c for c in result.dependents if not c.passed)]
+
+
+def test_an_id_that_runs_into_the_next_screen_field_is_not_fixed(copy: Path) -> None:
+    screen = copy / "app/bms/COACTUP.bms"
+    text = screen.read_text()
+    at = text.index("ACSGOVT DFHMDF")
+    screen.write_text(text[:at] + text[at:].replace("LENGTH=20", "LENGTH=25", 1))
+    apply(copy, UNSEEN_EDITS)
+    check = next(c for c in grade_unseen(copy).dependents if c.name == "ID on the update screen")
+    assert not check.passed and "overlaps another field: True" in check.detail

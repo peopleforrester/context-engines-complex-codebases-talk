@@ -280,3 +280,164 @@ def _statement_layout(root: Path, spans: dict[str, tuple[int, int]]) -> Check:
         not wrong,
         f"fields out of place: {', '.join(wrong) or 'none'}",
     )
+
+
+USER_ROW = re.compile(r"^((?:ADMIN|USER)\d{3,4}.*)$", re.M)
+
+
+def _layout_under(path: Path, group: str) -> dict[str, tuple[int, int]]:
+    """Fields of one group, with positions counted from the start of that group."""
+    out: dict[str, tuple[int, int]] = {}
+    base = last = level = 0
+    for f in parse_layout(path.read_text(errors="replace")):
+        if f.name == group and not out:
+            base, last, level = f.start, f.start + f.length - 1, f.level
+            out[f.name] = (1, f.length)
+        elif out:
+            if f.level <= level or f.start > last:
+                break
+            out.setdefault(f.name, (f.start - base + 1, f.length))
+    return out
+
+
+def _user_rows(root: Path, name: str, fields: dict[str, tuple[int, int]]) -> Check:
+    """Each user typed into a job must have the password and type where the layout puts them."""
+    rows = [r.ljust(80) for r in USER_ROW.findall((root / name).read_text(errors="replace"))]
+
+    def cut(row: str, field_name: str) -> str:
+        start, length = fields.get(field_name, (1, 0))
+        return row[start - 1 : start - 1 + length]
+
+    right = [
+        r
+        for r in rows
+        if cut(r, "SEC-USR-PWD") == "PASSWORD"
+        and cut(r, "SEC-USR-TYPE") == ("A" if r.startswith("ADMIN") else "U")
+        and not cut(r, "SEC-USR-DEPT-CD").strip()
+    ]
+    return Check(
+        f"user rows in {Path(name).name}",
+        name,
+        len(rows) == 10 and len(right) == 10,
+        f"{len(right)} of {len(rows)} rows match the layout",
+    )
+
+
+def _picture_size(path: Path, name: str) -> int:
+    """Bytes of the one PIC X field with this name, wherever it is declared."""
+    found = _search(path, rf"\b{name}\s+PIC\s+X\((\d+)\)")
+    return int(found[0][0]) if len(found) == 1 else 0
+
+
+def _update_screen(root: Path, wanted: int) -> Check:
+    """The ID field on the update screen holds the whole ID and meets no other field."""
+    name = "app/bms/COACTUP.bms"
+    text = re.sub(r"\s*-\s*\n\s+", "", (root / name).read_text(errors="replace"))
+    spans = []
+    length = start = 0
+    for row in text.splitlines():
+        size = re.search(r"DFHMDF.*\bLENGTH=(\d+)", row)
+        place = re.search(r"DFHMDF.*\bPOS=\((\d+),(\d+)\)", row)
+        if not size or not place:
+            continue
+        at = (int(place.group(1)) - 1) * 80 + int(place.group(2))
+        if row.startswith("ACSGOVT "):
+            length, start = int(size.group(1)), at
+        else:
+            spans.append((at, at + int(size.group(1))))
+    # A field takes its attribute byte at POS and its characters after it.
+    clear = all(last < start or first > start + length for first, last in spans)
+    return Check(
+        "ID on the update screen",
+        name,
+        length >= wanted and clear,
+        f"{length} characters, overlaps another field: {not clear}",
+    )
+
+
+def grade_unseen(root: Path) -> Grade:
+    """Check the three changes nobody tuned the engine for, and their 11 dependents.
+
+    The list comes from measure/unseen-change.yaml, written from the CardDemo source alone.
+    """
+    none = (0, 0)
+    customer = _layout(root / "app/cpy/CVCUS01Y.cpy")
+    group = _layout(root / "app/cpy/CVTRA02Y.cpy")
+    user = _layout(root / "app/cpy/CSUSR01Y.cpy")
+    asked = {
+        "CUST-GOVT-ISSUED-ID": customer.get("CUST-GOVT-ISSUED-ID") == (289, 25)
+        and customer["CUSTOMER-RECORD"][1] == 500,
+        "DIS-ACCT-GROUP-ID": group.get("DIS-ACCT-GROUP-ID") == (1, 12)
+        and group["DIS-GROUP-RECORD"][1] == 50,
+        "SEC-USR-DEPT-CD": user.get("SEC-USR-DEPT-CD") == (49, 4)
+        and user["SEC-USER-DATA"][1] == 80,
+    }
+    missing = [name for name, made in asked.items() if not made]
+    identity = customer.get("CUST-GOVT-ISSUED-ID", none)[1]
+    checks: list[Check] = []
+
+    def check(name: str, file: str, passed: bool, detail: str) -> None:
+        checks.append(Check(name, file, passed, detail))
+
+    statement = "app/cbl/CBSTM03A.CBL"
+    uses_first = bool(_search(root / statement, r"(COPY\s+CVCUS01Y)"))
+    second = {} if uses_first else _layout(root / "app/cpy/CUSTREC.cpy")
+    score = second.get("CUST-FICO-CREDIT-SCORE", none)
+    check(
+        "second customer copybook",
+        "app/cpy/CUSTREC.cpy",
+        uses_first
+        or (
+            second.get("CUST-GOVT-ISSUED-ID") == customer.get("CUST-GOVT-ISSUED-ID")
+            and score == customer.get("CUST-FICO-CREDIT-SCORE")
+            and second["CUSTOMER-RECORD"][1] == 500
+        ),
+        f"credit score at {score}, layout says {customer.get('CUST-FICO-CREDIT-SCORE')}",
+    )
+    online = "app/cbl/COACTUPC.cbl"
+    update = _layout_under(root / online, "CUST-UPDATE-RECORD")
+    found = (
+        update.get("CUST-UPDATE-GOVT-ISSUED-ID", none),
+        update.get("CUST-UPDATE-FICO-CREDIT-SCORE", none),
+        update.get("CUST-UPDATE-RECORD", none)[1],
+    )
+    wanted = (
+        customer.get("CUST-GOVT-ISSUED-ID", none),
+        customer.get("CUST-FICO-CREDIT-SCORE", none),
+        500,
+    )
+    check(
+        "customer record rewritten by COACTUPC",
+        online,
+        found == wanted,
+        f"found {found}, layout says {wanted}",
+    )
+    for label in ("OLD", "NEW"):
+        size = _picture_size(root / online, f"ACUP-{label}-CUST-GOVT-ISSUED-ID")
+        check(f"{label.lower()} ID held by COACTUPC", online, size >= identity, f"{size} bytes")
+    checks.append(_update_screen(root, identity))
+    screen = "app/cpy-bms/COACTUP.CPY"
+    sizes = [_picture_size(root / screen, f"ACSGOVT{side}") for side in "IO"]
+    check("ID in the screen copybook", screen, min(sizes) >= identity, f"{sizes} bytes")
+    exported = _layout_under(root / EXPORT, "EXPORT-CUSTOMER-DATA")
+    held = exported.get("EXP-CUST-GOVT-ISSUED-ID", none)[1]
+    whole = exported.get("EXPORT-CUSTOMER-DATA", none)[1]
+    check("ID in the export", EXPORT, held >= identity and whole == 460, f"{held} bytes of {whole}")
+    key = sum(group.get("DIS-TRAN-CAT-CD", none)) - 1
+    job = "app/jcl/DISCGRP.jcl"
+    keys = [int(g[0]) for g in _search(root / job, r"KEYS\s*\(\s*(\d+)[\s,]+0\s*\)")]
+    check("rate file key length", job, keys == [key], f"found {keys}, layout says {key}")
+    interest = "app/cbl/CBACT04C.cbl"
+    declared = _layout(root / interest)
+    rate = declared.get("FD-DISCGRP-KEY", none), declared.get("FD-DISCGRP-REC", none)[1]
+    check(
+        "rate key in CBACT04C",
+        interest,
+        declared.get("FD-DIS-ACCT-GROUP-ID") == group.get("DIS-ACCT-GROUP-ID")
+        and rate == ((1, key), 50),
+        f"key and record {rate}, layout says {((1, key), 50)}",
+    )
+    for name in ("app/jcl/DUSRSECJ.jcl", "app/jcl/ESDSRRDS.jcl"):
+        checks.append(_user_rows(root, name, user))
+    detail = f"not made as asked: {', '.join(missing)}" if missing else "all three changes made"
+    return Grade(not missing, detail, checks)

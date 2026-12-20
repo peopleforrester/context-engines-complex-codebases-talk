@@ -480,6 +480,117 @@
     "unanswerable-6"
    ]
   },
+  "engine, earlier router": {
+   "files": 0.44,
+   "chain": 0.45,
+   "lookup": 0.29,
+   "meaning": 0.5,
+   "aggregate": 0.33,
+   "unanswerable": 0.67,
+   "all": 0.44,
+   "mean_tokens": 1146,
+   "median_ms": 38,
+   "missing": {
+    "files-1": [
+     "TRANTYPE",
+     "TRANCATG",
+     "CBTRN03C"
+    ],
+    "files-3": [
+     "POSTTRAN",
+     "INTCALC",
+     "TRANREPT",
+     "CREASTMT",
+     "READXREF",
+     "CBEXPORT"
+    ],
+    "files-4": [
+     "TXT2PDF1"
+    ],
+    "files-5": [
+     "CARDDATA|CARDFILE|CARDDAT"
+    ],
+    "files-6": [
+     "COACTVWC",
+     "COBIL00C",
+     "COPAUS0C",
+     "COPAUA0C",
+     "COACCT01"
+    ],
+    "files-8": [
+     "COMBTRAN",
+     "COTRN00C",
+     "COTRN01C"
+    ],
+    "chain-1": [
+     "JOBS",
+     "TRANREPT",
+     "CBTRN03C"
+    ],
+    "chain-2": [
+     "CLOSEFIL",
+     "INTCALC",
+     "COMBTRAN",
+     "WAITSTEP",
+     "OPENFIL"
+    ],
+    "chain-4": [
+     "CBPAUP0J",
+     "CBPAUP0C"
+    ],
+    "chain-5": [
+     "CTLI",
+     "CTTU"
+    ],
+    "chain-7": [
+     "COACTUPC"
+    ],
+    "lookup-1": [
+     "102"
+    ],
+    "lookup-2": [
+     "500"
+    ],
+    "lookup-4": [
+     "4100"
+    ],
+    "lookup-6": [
+     "26",
+     "304"
+    ],
+    "lookup-7": [
+     "COBDATFT"
+    ],
+    "meaning-2": [
+     "COBIL00C"
+    ],
+    "meaning-3": [
+     "CBPAUP0C"
+    ],
+    "meaning-5": [
+     "COSGN00C"
+    ],
+    "aggregate-1": [
+     "21"
+    ],
+    "aggregate-3": [
+     "COCRDSEC"
+    ],
+    "aggregate-4": [
+     "CBTRN01C"
+    ],
+    "aggregate-6": [
+     "3|three",
+     "COUSR01C",
+     "COUSR02C",
+     "COUSR03C"
+    ]
+   },
+   "answered_the_unanswerable": [
+    "unanswerable-1",
+    "unanswerable-5"
+   ]
+  },
   "engine": {
    "files": 0.88,
    "chain": 0.64,

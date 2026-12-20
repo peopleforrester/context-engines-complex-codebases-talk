@@ -15,9 +15,11 @@ from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
+import yaml
+
 from context_engine.claude import ClaudeError, ask
 from context_engine.corpus import ROOT, ensure_corpus
-from context_engine.grader import Grade, grade, grade_release
+from context_engine.grader import Grade, grade, grade_release, grade_unseen
 
 RELEASE = (
     "Make these four record changes for the next release. Keep every record at its current length "
@@ -32,6 +34,10 @@ THOROUGH = (
     "records breaks. When you are done, list each file you changed and why, and anything you "
     "checked and left alone."
 )
+# The request as its independent writer typed it. Its last line asks for the dependents as
+# well, so the short wording leaves that line out.
+ASKED = yaml.safe_load((ROOT / "measure" / "unseen-change.yaml").read_text())["request"].strip()
+UNSEEN = ASKED.rpartition("\n\n")[0]
 TASKS = {
     "short": "Widen TRAN-MERCHANT-ZIP in app/cpy/CVTRA05Y.cpy from 10 to 15 characters. Keep the "
     "record at 350 bytes.",
@@ -39,12 +45,16 @@ TASKS = {
     f"Keep the record 350 bytes long by shortening the trailing FILLER. {THOROUGH}",
     "release": RELEASE,
     "releasethorough": f"{RELEASE}\n\n{THOROUGH}",
+    "unseen": UNSEEN,
+    "unseenasked": ASKED,
 }
 GRADERS: dict[str, Callable[[Path], Grade]] = {
     "short": grade,
     "thorough": grade,
     "release": grade_release,
     "releasethorough": grade_release,
+    "unseen": grade_unseen,
+    "unseenasked": grade_unseen,
 }
 TOOLS = "Read,Grep,Glob,Edit"
 # facts: the briefing without the rule's advice on what to do with it.
