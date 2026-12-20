@@ -94,3 +94,17 @@ is rerun on the short release, five runs per model. This is tuning on a known ta
 On the short release all 15 version 3 runs fixed all 18 dependents: Haiku at a median of $0.06, Sonnet at
 $0.45, Opus at $2.36. Plain Opus did so in four of five, at $1.75. The held-out questions have been seen,
 so a later router needs a new set.
+
+## 2026-12-20T11:56:08Z · 2.1 · A change nobody tuned for, fixed in advance
+
+Briefing version 3 was tuned on the four-change task, so it needs a change it has not seen. A separate
+writer who read only the CardDemo source designed one: three record changes with 11 dependents
+(`measure/unseen-change.yaml`), among them a screen, user rows typed inside two jobs and a program's own
+copy of a record. `grade_unseen` checks them. The engine is the one at 80bc50a and does not change until
+the runs are in.
+
+Runs: the request without its last line (`unseen`), five runs each of Haiku, Sonnet and Opus, with and without the
+engine. Then the request as written (`unseenasked`), which also asks for the dependents, five runs each of
+Haiku and Sonnet. The claim "with the briefing, Haiku does the work of plain Opus" stands if Haiku with
+the engine fixes at least as many of the 11 at the median as plain Opus on the same wording. Every run is
+reported.

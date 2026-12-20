@@ -1,0 +1,221 @@
+# ABOUTME: A three-copybook change request on AWS CardDemo with its complete answer key.
+# ABOUTME: Written from the CardDemo source alone; `dependents` are graded, `judgment` items are not.
+
+request: |
+  Need three record layout changes in app/cpy for the next release. Record lengths stay as they are,
+  take the bytes out of FILLER. Positions are 1-based.
+
+  1. CVCUS01Y, CUSTOMER-RECORD (500): widen CUST-GOVT-ISSUED-ID from PIC X(20) to PIC X(25).
+     It still starts in 289 and now runs 289-313. Everything after it moves right 5, and the
+     trailing FILLER goes from X(168) to X(163). The longer foreign IDs have to be kept in full.
+
+  2. CVTRA02Y, DIS-GROUP-RECORD (50): DIS-ACCT-GROUP-ID in the key goes from PIC X(10) to PIC X(12),
+     positions 1-12. Type code is then 13-14, category 15-18, rate 19-24, and the trailing FILLER
+     goes from X(28) to X(26). ACCT-GROUP-ID on the account record stays X(10).
+
+  3. CSUSR01Y, SEC-USER-DATA (80): insert SEC-USR-DEPT-CD PIC X(04) right after SEC-USR-LNAME,
+     positions 49-52. Password becomes 53-60, type 61, and SEC-USR-FILLER goes from X(23) to X(19).
+     Leave the department blank for existing users.
+
+  Please make the changes, and fix whatever else in the code base has to change with them.
+
+edits:
+  - id: edit-cust-govt-id
+    kind: widen
+    file: app/cpy/CVCUS01Y.cpy
+    line: 18
+    record: CUSTOMER-RECORD
+    record_length: 500
+    before: "CUST-GOVT-ISSUED-ID PIC X(20), positions 289-308; FILLER PIC X(168), 333-500"
+    after: "CUST-GOVT-ISSUED-ID PIC X(25), positions 289-313; FILLER PIC X(163), 338-500"
+    moved:
+      CUST-DOB-YYYY-MM-DD: "309-318 to 314-323"
+      CUST-EFT-ACCOUNT-ID: "319-328 to 324-333"
+      CUST-PRI-CARD-HOLDER-IND: "329 to 334"
+      CUST-FICO-CREDIT-SCORE: "330-332 to 335-337"
+  - id: edit-disclosure-key
+    kind: resize_key
+    file: app/cpy/CVTRA02Y.cpy
+    line: 6
+    record: DIS-GROUP-RECORD
+    record_length: 50
+    before: "DIS-ACCT-GROUP-ID PIC X(10), positions 1-10; key 16 bytes; FILLER PIC X(28), 23-50"
+    after: "DIS-ACCT-GROUP-ID PIC X(12), positions 1-12; key 18 bytes; FILLER PIC X(26), 25-50"
+    moved:
+      DIS-TRAN-TYPE-CD: "11-12 to 13-14"
+      DIS-TRAN-CAT-CD: "13-16 to 15-18"
+      DIS-INT-RATE: "17-22 to 19-24"
+  - id: edit-user-dept
+    kind: insert
+    file: app/cpy/CSUSR01Y.cpy
+    line: 20
+    record: SEC-USER-DATA
+    record_length: 80
+    before: "SEC-USR-LNAME 29-48, SEC-USR-PWD 49-56, SEC-USR-TYPE 57, SEC-USR-FILLER PIC X(23) 58-80"
+    after: "SEC-USR-LNAME 29-48, SEC-USR-DEPT-CD PIC X(04) 49-52, SEC-USR-PWD 53-60, SEC-USR-TYPE 61, SEC-USR-FILLER PIC X(19) 62-80"
+    moved:
+      SEC-USR-PWD: "49-56 to 53-60"
+      SEC-USR-TYPE: "57 to 61"
+
+dependents:
+  - id: custrec-duplicate-copybook
+    edit: edit-cust-govt-id
+    file: app/cpy/CUSTREC.cpy
+    line: 18
+    other_lines: [23]
+    now: "A second copy of CUSTOMER-RECORD with CUST-GOVT-ISSUED-ID PIC X(20) (line 18) and FILLER PIC X(168) (line 23). CBSTM03A copies this one, not CVCUS01Y."
+    must_be: "CUST-GOVT-ISSUED-ID PIC X(25), positions 289-313, and FILLER PIC X(163), so CUST-FICO-CREDIT-SCORE is at 335-337 and the record stays 500."
+    why: "CBSTM03A moves the raw 500-byte customer record into this layout and prints CUST-FICO-CREDIT-SCORE (line 485). On the old layout it reads 330-332, which now holds part of the EFT account id, so every statement shows a wrong score."
+    accepts:
+      - "Change both PICs in CUSTREC.cpy."
+      - "Make CBSTM03A (app/cbl/CBSTM03A.CBL line 55) COPY CVCUS01Y instead of CUSTREC. It uses no field whose name differs between the two."
+
+  - id: coactupc-cust-update-record
+    edit: edit-cust-govt-id
+    file: app/cbl/COACTUPC.cbl
+    line: 451
+    other_lines: [456]
+    now: "CUST-UPDATE-RECORD is the customer record declared again by hand: CUST-UPDATE-GOVT-ISSUED-ID PIC X(20) (line 451), FILLER PIC X(168) (line 456)."
+    must_be: "CUST-UPDATE-GOVT-ISSUED-ID PIC X(25), positions 289-313, and FILLER PIC X(163). Record stays 500."
+    why: "The program rewrites CUSTDAT from this area. On the old layout every account update cuts the ID to 20 and writes date of birth, EFT id, card holder flag and FICO 5 bytes too far left, corrupting the customer master."
+    accepts:
+      - "Change both PICs."
+      - "Replace the hand-written group with the copybook layout (COPY CVCUS01Y with REPLACING, or moves into CUSTOMER-RECORD) if the rewritten record has the new positions."
+
+  - id: coactupc-old-govt-id
+    edit: edit-cust-govt-id
+    file: app/cbl/COACTUPC.cbl
+    line: 745
+    now: "ACUP-OLD-CUST-GOVT-ISSUED-ID PIC X(20)"
+    must_be: "PIC X(25). The group has no FILLER to adjust; it grows by 5 and still fits WS-COMMAREA X(2000)."
+    why: "It holds the fetched value (line 3879) and is compared with the record before the rewrite (lines 4172-4173). At 20 bytes an ID longer than 20 never matches, so the update is always refused as changed by someone else, and the screen shows a cut value."
+
+  - id: coactupc-new-govt-id
+    edit: edit-cust-govt-id
+    file: app/cbl/COACTUPC.cbl
+    line: 836
+    now: "ACUP-NEW-CUST-GOVT-ISSUED-ID PIC X(20)"
+    must_be: "PIC X(25). The group grows by 5, no FILLER to adjust."
+    why: "The screen value passes through this field (line 1405) into the update record (line 4045). At 20 bytes characters 21-25 are lost on every update."
+
+  - id: coactup-bms-field
+    edit: edit-cust-govt-id
+    file: app/bms/COACTUP.bms
+    line: 433
+    other_lines: [430, 431, 432, 435, 436, 438]
+    now: "ACSGOVT LENGTH=20 at POS=(19,58), closed by a zero-length field at (19,79). Its label is LENGTH=30 at POS=(19,24)."
+    must_be: "ACSGOVT LENGTH=25, placed so that it does not run into another field. LENGTH=25 alone at (19,58) needs columns 59-83 and runs over the end of the row into 'Phone 2:'."
+    why: "This is the update screen. It shows 20 characters and sends 20 back, so confirming any account update cuts a longer ID in the customer master."
+    accepts:
+      - "Shorten the label to LENGTH=25 ('Government Issued Id Ref:') and move ACSGOVT to POS=(19,53), data in columns 54-78, closing field still at (19,79)."
+      - "Any other arrangement that gives the field 25 characters without overlap."
+
+  - id: coactup-symbolic-map
+    edit: edit-cust-govt-id
+    file: app/cpy-bms/COACTUP.CPY
+    line: 282
+    other_lines: [608]
+    now: "ACSGOVTI PIC X(20) (line 282) and ACSGOVTO PIC X(20) (line 608)"
+    must_be: "ACSGOVTI PIC X(25) and ACSGOVTO PIC X(25)"
+    why: "This is the symbolic map COACTUPC compiles with. It must match the BMS field length: at 20 the ID is cut, and against a 25-byte map every later field on the screen is 5 bytes off."
+    accepts:
+      - "Edit both PICs, or regenerate the copybook from the changed BMS source."
+      - "State that the BMS assembly step (samples/proc/BUILDBMS.prc) must regenerate it before COACTUPC is compiled."
+
+  - id: cvexport-govt-id
+    edit: edit-cust-govt-id
+    file: app/cpy/CVEXPORT.cpy
+    line: 37
+    other_lines: [42]
+    now: "EXP-CUST-GOVT-ISSUED-ID PIC X(20) (line 37); FILLER PIC X(134) closes EXPORT-CUSTOMER-DATA (line 42)"
+    must_be: "EXP-CUST-GOVT-ISSUED-ID PIC X(25) and FILLER PIC X(129), so the group still fills EXPORT-RECORD-DATA X(460) and the export record stays 500."
+    why: "CBEXPORT moves the customer ID into this field (line 295) and CBIMPORT moves it back (line 306). At 20 bytes an export and import loses characters 21-25. Widening without cutting the FILLER makes the redefinition 465 bytes, longer than the 460 it redefines."
+
+  - id: discgrp-jcl-keys
+    edit: edit-disclosure-key
+    file: app/jcl/DISCGRP.jcl
+    line: 40
+    now: "KEYS(16 0)"
+    must_be: "KEYS(18 0). RECORDSIZE(50 50) does not change."
+    why: "The key is now 12 + 2 + 4 = 18 bytes. A cluster defined with 16 does not match the 18-byte record key in CBACT04C, so the open fails (file status 39). It would also leave the last two digits of the category out of the key, so groups collide as duplicates on load."
+
+  - id: cbact04c-fd-disclosure
+    edit: edit-disclosure-key
+    file: app/cbl/CBACT04C.cbl
+    line: 79
+    other_lines: [82]
+    now: "FD-DISCGRP-REC is declared by hand: FD-DIS-ACCT-GROUP-ID PIC X(10) (line 79), FD-DISCGRP-DATA PIC X(34) (line 82). Key 16 bytes, record 50."
+    must_be: "FD-DIS-ACCT-GROUP-ID PIC X(12) and FD-DISCGRP-DATA PIC X(32). Key 18 bytes, record 50."
+    why: "FD-DISCGRP-KEY is the RECORD KEY of the interest calculation's rate lookup. At 16 bytes it does not match the 18-byte cluster key and the open fails. Without cutting FD-DISCGRP-DATA the record becomes 52 against a 50-byte file, which also fails."
+
+  - id: dusrsecj-instream-users
+    edit: edit-user-dept
+    file: app/jcl/DUSRSECJ.jcl
+    line: 35
+    other_lines: [36, 37, 38, 39, 40, 41, 42, 43, 44]
+    now: "Ten in-stream user rows with the password in columns 49-56 and the user type in column 57"
+    must_be: "Four blanks inserted at columns 49-52 of all ten rows: password in 53-60, type (A or U) in 61. LRECL 80, KEYS(8,0) and RECORDSIZE(80,80) do not change."
+    why: "These rows load USRSEC. Left alone, SEC-USR-DEPT-CD reads 'PASS', SEC-USR-PWD reads 'WORDA' or 'WORDU' and SEC-USR-TYPE is blank, so nobody can sign on with the documented password and no one is an administrator."
+    accepts:
+      - "Any change that loads blanks in 49-52, the password in 53-60 and the type in 61, including a reformat step after the in-stream rows."
+
+  - id: esdsrrds-instream-users
+    edit: edit-user-dept
+    file: app/jcl/ESDSRRDS.jcl
+    line: 36
+    other_lines: [37, 38, 39, 40, 41, 42, 43, 44, 45]
+    now: "The same ten in-stream user rows, password in columns 49-56 and type in column 57, loaded into USRSEC.VSAM.ESDS and USRSEC.VSAM.RRDS"
+    must_be: "Four blanks inserted at columns 49-52 of all ten rows: password in 53-60, type in 61. RECORDSIZE(80,80) does not change."
+    why: "The second copy of the user security data. Left alone, both data sets hold records whose department, password and type are wrong under the SEC-USER-DATA layout."
+    accepts:
+      - "Any change that loads blanks in 49-52, the password in 53-60 and the type in 61, including a reformat step after the in-stream rows."
+
+judgment:
+  - id: coactvw-view-screen
+    file: app/bms/COACTVW.bms
+    line: 326
+    note: "Read-only account view: ACSGOVT LENGTH=20 at (19,58), with ACSGOVTI and ACSGOVTO PIC X(20) in app/cpy-bms/COACTVW.CPY lines 210 and 434. Left alone it displays the first 20 characters and stores nothing. Widening it to 25 the same way as COACTUP is sensible. If one of the two files is changed, the other must match."
+  - id: customer-seed-data
+    file: app/data/ASCII/custdata.txt
+    line: 1
+    note: "Customer master data, also app/data/EBCDIC/AWS.M2.CARDDEMO.CUSTDATA.PS (50 records of 500). Must be converted once before it is loaded under the new layout: insert 5 blanks after position 308 and drop 5 from the end. The live CUSTDATA VSAM file needs the same conversion."
+  - id: disclosure-seed-data
+    file: app/data/ASCII/discgrp.txt
+    line: 1
+    note: "Disclosure group data, also app/data/EBCDIC/AWS.M2.CARDDEMO.DISCGRP.PS (51 records of 50). Must be converted before the REPRO in DISCGRP.jcl: insert 2 blanks after position 10 and drop 2 from the end."
+  - id: user-seed-data
+    file: app/data/EBCDIC/AWS.M2.CARDDEMO.USRSEC.PS
+    line: 1
+    note: "Binary copy of the ten user rows, a file DUSRSECJ deletes and creates again. Insert 4 blanks after position 48 and drop 4 from the end, or recreate it by running the job. The live USRSEC file needs the same conversion."
+  - id: export-data-file
+    file: app/data/EBCDIC/AWS.M2.CARDDEMO.EXPORT.DATA.PS
+    line: 1
+    note: "An export data file in the old CVEXPORT layout. Run CBEXPORT again or convert the customer records; do not import the old file with the new layout."
+  - id: listcat-report
+    file: app/catlg/LISTCAT.txt
+    line: 859
+    note: "Printed catalog listing that includes the old DISCGRP cluster. Historical output; it changes when the listing is run again."
+  - id: packaged-runtimes
+    file: samples/m2/mf/CardDemo_runtime.zip
+    line: null
+    note: "Packaged runtimes (also samples/m2/unikix/UniKix_CardDemo_runtime_v1.zip) with compiled programs and old copies of the JCL. Rebuilt at packaging time, not edited."
+  - id: user-admin-department
+    file: app/cbl/COUSR01C.cbl
+    line: 156
+    note: "The user add, update, list and delete programs do not know the department. They recompile with the copybook and keep working. Moving SPACES to SEC-USR-DEPT-CD when a user is added, or showing the field on the screens, is a choice."
+  - id: account-group-width
+    file: app/cpy/CVACT01Y.cpy
+    line: 16
+    note: "ACCT-GROUP-ID stays X(10), as the request says. The move into the 12-byte key (CBACT04C line 210) and the literal 'DEFAULT' (line 437) pad with blanks and are correct. Accounts cannot carry a 12-character group until this field and its copies are widened, which is worth reporting, not changing."
+  - id: coactupc-record-comment
+    file: app/cbl/COACTUPC.cbl
+    line: 436
+    note: "The comment says the customer record is 300 bytes; it is 500. Wrong before this change."
+  - id: defcust-key
+    file: app/jcl/DEFCUST.jcl
+    line: 37
+    note: "Defines another customer cluster, AWS.CUSTDATA.CLUSTER, with KEYS(10 0) although CUST-ID is 9 bytes. Wrong before this change and not affected by it."
+  - id: recompile
+    file: app/cbl
+    line: null
+    note: "Programs that COPY the three copybooks, CUSTREC, CVEXPORT or the symbolic map need a recompile but no source change beyond the items above. The FD entries for the customer file in CBCUS01C, CBTRN01C and CBSTM03B split it as 9 + 491 and stay correct."
